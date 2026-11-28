@@ -1,86 +1,329 @@
 \section{Optimización de parámetros}
 
-    \subsection{Subtitulo}
+    Elegir los parámetros de un filtro mirando el resultado es impráctico cuando hay muchas imágenes o muchos parámetros, y optimizarlos contra una referencia limpia sólo es posible cuando el ruido es sintético. El objetivo de esta actividad es calibrar \textit{denoisers} usando únicamente la imagen ruidosa, mediante la propiedad de J-invarianza y la pérdida autosupervisada (\textit{self-supervised loss}, SS \textit{loss}) \cite{ej3:batson, ej3:skimage}. Se calibraron cuatro familias de filtros (Wavelet, \textit{Total Variation}, \textit{Non-Local Means} y bilateral) sobre imágenes reales con ruido, se compararon con sus parámetros por defecto y entre sí, y se estudió el costo del método, la transferencia de los parámetros a otras imágenes y su comportamiento cuando el ruido no es independiente entre píxeles.
 
-        Desarrollar el ejercicio por subsecciones queda prolijo \dots
+    La consigna sólo desarrolla la Parte B (sin \textit{ground truth}), pero varias preguntas la comparan con una Parte A de optimización con la imagen limpia. Por eso se agregó una validación con ruido sintético del mismo nivel, donde se dispone de la referencia y se puede verificar si el método autosupervisado encuentra el mismo óptimo. Todo se implementó en Python con scikit-image \cite{ej2:skimage}, trabajando \textbf{en color} (los filtros y métricas operan sobre los tres canales), y el notebook está enlazado en el \hyperref[sec:anexo]{\textbf{Anexo}}.
+
+    \subsection{J-invarianza y pérdida autosupervisada}
+
+        Sea $y$ la imagen limpia, $n$ el ruido y $x = y + n$ la imagen observada. Si se dispusiera de $y$, los parámetros de un filtro $f$ se elegirían minimizando la \textbf{pérdida contra el \textit{ground truth}} (GT \textit{loss}) $\mathbb{E}\lVert f(x) - y\rVert^2$. Sin $y$, lo único medible es la diferencia con la propia entrada, la \textbf{SS \textit{loss}} $\mathbb{E}\lVert f(x) - x\rVert^2$, y en general no sirve, porque el filtro identidad la hace nula. Desarrollando el cuadrado,
+        \begin{equation*}
+            \underbrace{\mathbb{E}\lVert f(x) - x\rVert^2}_{\text{SS \textit{loss}}}
+            = \underbrace{\mathbb{E}\lVert f(x) - y\rVert^2}_{\text{GT \textit{loss}}}
+            + \underbrace{\mathbb{E}\lVert x - y\rVert^2}_{\sigma^2 \text{ (constante)}}
+            - 2\,\mathbb{E}\left\langle f(x) - y,\; x - y \right\rangle .
+        \end{equation*}
+
+        Un filtro es \textbf{J-invariante} si, para cada subconjunto $J$ de una partición de los píxeles, la salida en $J$ no depende de los valores de entrada en $J$, sino sólo de los demás píxeles \cite{ej3:batson}. Si además el ruido tiene media nula y es independiente entre píxeles, el término cruzado se anula, porque $f(x)_J$ depende sólo de $n_{J^c}$, que es independiente de $n_J$. Entonces la SS \textit{loss} es igual a la GT \textit{loss} más una constante, y ambas tienen \textbf{el mismo mínimo}.
+
+        Cualquier filtro se vuelve J-invariante por enmascaramiento. La función \texttt{denoise\_invariant} de scikit-image divide la imagen en una grilla de paso 4, lo que da 16 subconjuntos $J$. Para cada uno, reemplaza los píxeles de $J$ por el promedio ponderado de sus vecinos, filtra y se queda con la salida sólo en $J$. \texttt{calibrate\_denoiser} repite esto para cada combinación de parámetros de una \textbf{grilla}, es decir, el conjunto de valores que se prueba (el diccionario \texttt{parameter\_ranges} del notebook de la cátedra \cite{ej2:catedra}), y se queda con la de menor SS \textit{loss}. Con \texttt{approximate\_loss=True}, el valor por defecto, evalúa una sola máscara. Aquí se usó la pérdida exacta, con las 16 máscaras, para poder compararla con la de los parámetros por defecto.
+
+    \subsection{Imágenes y familias de filtros}
+
+        Se usaron imágenes del conjunto \textit{ImageNet-C} \cite{ej3:hendrycks}, en su versión con ruido gaussiano de severidad 2 \cite{ej3:dataset}. Son las 50\,000 imágenes de validación de ImageNet \cite{ej3:deng} ($224\times224$ píxeles, RGB), a las que se sumó ruido gaussiano independiente por píxel y canal con $\sigma = 0{,}12$ (en escala de 0 a 1, unos 31 niveles de 255), recortadas a $[0, 1]$ y guardadas en JPEG. El conjunto \textbf{no incluye las imágenes limpias}, así que es el escenario realista de la Parte B. La imagen principal es la fila 7, de la clase \textit{tench} (tenca), una persona sosteniendo un pez. Para estudiar la generalización se tomaron otras cinco de la misma clase y tres de clases distintas (cisne negro, toga académica y portarrollos), mostradas en la \textbf{Figura \ref{fig:ej3_dataset}}. El desvío del ruido estimado sobre la imagen principal con \texttt{estimate\_sigma}, que no usa la imagen limpia, fue $\hat\sigma = 0{,}124$, cercano al nominal.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=0.9\linewidth]{img/ejercicio_3/imagenes_dataset.png}
+            \caption{Imagen principal (recuadro rojo) y las usadas para la generalización. Arriba, la misma clase (tenca), y abajo, otras clases.}
+            \label{fig:ej3_dataset}
+        \end{figure}
+
+        La \textbf{Tabla \ref{tab:ej3_grillas}} resume las cuatro familias, la grilla de cada una y sus parámetros por defecto. Los rangos de $\sigma$ (Wavelet) y de $h$ (NL-Means) se armaron alrededor de $\hat\sigma$, de modo que tampoco dependen de la imagen limpia. El filtro \textbf{Wavelet} umbraliza los coeficientes de la transformada \cite{ej3:bayesshrink}, \textbf{\textit{Total Variation}} (TV) minimiza la variación total de la imagen con un peso \texttt{weight} que controla cuánto se suaviza \cite{ej3:rudin}, \textbf{NL-Means} promedia píxeles cuyos parches vecinos se parecen, aunque estén lejos \cite{ej3:buades}, y el \textbf{bilateral} es el de la actividad anterior \cite{ej2:tomasi}, con $\sigma_{color}$ en la escala de intensidades de 0 a 1.
+
+        \begin{table}[H] \centering \setstretch{1.05} \captionsetup{labelfont=bf}
+            \begin{tblr}{
+                cells={valign=m, halign=l, font=\small}, colspec={Q[2.0cm] X[l] Q[1.2cm] Q[4.4cm]},
+                rowsep=1.5pt, colsep=4pt, hlines, vlines,
+                row{1}={bg=gray!15, font=\small\bfseries, halign=c}, column{1,3}={halign=c} }
+                Familia & Parámetros barridos & Comb. & Por defecto \\
+                Wavelet & $\sigma \in$ 10 valores en $[0{,}3;\ 2{,}0]\cdot\hat\sigma$, \texttt{wavelet} $\in$ \{db1, db2, sym4\} & 30 & db1, $\sigma$ estimado internamente \\
+                TV & \texttt{weight} $\in \{0{,}02;\ 0{,}04;\ \dots;\ 0{,}30\}$ & 15 & \texttt{weight} $= 0{,}1$ \\
+                NL-Means & $h \in$ 6 valores en $[0{,}4;\ 1{,}4]\cdot\hat\sigma$, \texttt{sigma} $\in \{0,\ \hat\sigma\}$, parche $5\times5$, distancia 6 & 12 & $h = 0{,}1$, \texttt{sigma} $= 0$, parche $7\times7$, distancia 11 \\
+                Bilateral & $\sigma_{color} \in \{0{,}05;\ 0{,}10;\ 0{,}15;\ 0{,}20;\ 0{,}30\}$, $\sigma_{esp} \in \{1, 2, 3\}$ & 15 & $\sigma_{color}$ = desvío de la imagen, $\sigma_{esp} = 1$ \\
+            \end{tblr}
+            \caption{Familias de filtros, grillas de calibración y parámetros por defecto de scikit-image.}
+            \label{tab:ej3_grillas}
+        \end{table}
+
+    \subsection{Validación con ruido sintético (Parte A)}
+
+        Como el conjunto no trae las imágenes limpias, se replicó la misma corrupción ($\sigma = 0{,}12$ por canal y recorte a $[0, 1]$) sobre la foto \texttt{chelsea} de scikit-image, recortada al centro y llevada a $224\times224$ (\textbf{Figura \ref{fig:ej3_sintetica}}). La imagen ruidosa queda con un PSNR de 18,54 dB y la varianza real del ruido, medida contra la limpia, es $\sigma^2 = 0{,}0140$, algo menor que $0{,}12^2 = 0{,}0144$ por el recorte. Para cada familia se buscó el óptimo de dos maneras sobre la misma grilla. En la \textbf{Parte A} (con \textit{ground truth}) se aplicó el filtro normal con cada combinación y se eligió la de menor MSE contra la limpia. En la \textbf{Parte B} (sin \textit{ground truth}) se calibró con \texttt{calibrate\_denoiser} usando sólo la ruidosa. La \textbf{Tabla \ref{tab:ej3_validacion}} compara ambos resultados.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=0.5\linewidth]{img/ejercicio_3/sintetica.png}
+            \caption{Imagen de validación limpia y con la corrupción de ImageNet-C replicada.}
+            \label{fig:ej3_sintetica}
+        \end{figure}
+
+        \begin{table}[H] \centering \setstretch{1.05} \captionsetup{labelfont=bf}
+            \begin{tblr}{
+                width=\linewidth, cells={valign=m, halign=c, font=\small}, colspec={Q[l] X[1.5,c] X[1.5,c] X[c] X[c] X[c] X[c] X[1.1,c]},
+                rowsep=0.8pt, colsep=3pt, hlines, vlines,
+                row{1}={bg=gray!15, font=\small\bfseries},
+                cell{4}{6}={bg=gray!25}, cell{4}{7}={bg=gray!25}, cell{4}{8}={bg=gray!25}, cell{5}{3}={bg=gray!25} }
+                Familia & Óptimo con GT & Óptimo J-inv. & PSNR defecto & PSNR óptimo GT & PSNR J-inv. & SSIM J-inv. & SS \textit{loss} mín. \\
+                Wavelet & $\sigma{=}0{,}125$, db2 & $\sigma{=}0{,}125$, db2 & 26,37 & 27,11 & 27,11 & 0,675 & 0,01598 \\
+                TV & \texttt{weight}${=}0{,}14$ & \texttt{weight}${=}0{,}14$ & 27,92 & 28,11 & 28,11 & 0,729 & 0,01559 \\
+                NL-Means & $h{=}0{,}047$ & $h{=}0{,}047$ & 26,88 & 28,48 & 28,48 & 0,733 & 0,01539 \\
+                Bilateral & $\sigma_{color}{=}0{,}10$, $\sigma_{esp}{=}2$ & $\sigma_{color}{=}0{,}05$, $\sigma_{esp}{=}2$ & 22,55 & 24,90 & 24,15 & 0,516 & 0,01612 \\
+            \end{tblr}
+            \caption{Óptimos con y sin \textit{ground truth} en la imagen sintética (PSNR en dB). NL-Means usa \texttt{sigma}${=}\hat\sigma$ en ambos casos. En gris, el mejor resultado y la única discrepancia.}
+            \label{tab:ej3_validacion}
+        \end{table}
+
+        \begin{itemize}[label=\textbullet]
+            \item \textbf{En Wavelet, TV y NL-Means la calibración sin \textit{ground truth} elige exactamente los mismos parámetros que la búsqueda con la imagen limpia}, y por lo tanto el mismo PSNR y SSIM.
+            \item \textbf{En el bilateral el óptimo se corre}, de $\sigma_{color} = 0{,}10$ a $0{,}05$, y se pierden 0,75 dB respecto del óptimo real. Aun así, mejora en 1,6 dB a los parámetros por defecto.
+            \item \textbf{Calibrar siempre mejora a los parámetros por defecto}: 0,74 dB en Wavelet, 0,19 dB en TV y 1,60 dB en NL-Means y en el bilateral.
+            \item \textbf{El orden de las familias por SS \textit{loss} mínima coincide con el orden por PSNR}: NL-Means, TV, Wavelet y bilateral.
+        \end{itemize}
+
+        \subsubsection{Curvas de pérdida autosupervisada y contra el \textit{ground truth}}
+
+            Para un parámetro de cada familia se barrió su valor y se calcularon tres curvas (\textbf{Figura \ref{fig:ej3_curvas}}). La primera es la SS \textit{loss}, lo único medible en la práctica. La segunda es la GT \textit{loss} de la versión J-invariante, que según la teoría debería diferir de la anterior en la constante $\sigma^2$. La tercera es la GT \textit{loss} del filtro normal, la que optimiza la Parte A. A las dos últimas se les sumó $\sigma^2$ para poder superponerlas.
+
+            \begin{figure}[H] \centering
+                \includegraphics[width=0.85\linewidth]{img/ejercicio_3/curvas_ss_gt.pdf}
+                \caption{SS \textit{loss} y GT \textit{loss} ($+\sigma^2$) de cada familia. Las líneas verticales marcan el mínimo de cada curva.}
+                \label{fig:ej3_curvas}
+            \end{figure}
+
+            La SS \textit{loss} y la GT \textit{loss} J-invariante más $\sigma^2$ prácticamente se superponen, y su mínimo cae en el mismo punto del barrido en las cuatro familias. La mayor separación aparece en NL-Means y es del orden de $10^{-4}$, un 1 \% del valor de la pérdida. Proviene de que, en una sola realización del ruido, el término cruzado no es exactamente cero, y de que el recorte a $[0, 1]$ hace que el ruido dependa de la señal en las zonas muy claras u oscuras. La curva del filtro normal tiene otra forma para parámetros chicos. Con poco suavizado, el filtro normal deja casi todo el ruido, mientras que la versión J-invariante igual reemplaza cada píxel por una interpolación de sus vecinos, que ya suaviza. Por eso, en TV, el mínimo del filtro normal ($\texttt{weight} = 0{,}174$) no coincide con el de la SS \textit{loss} ($0{,}133$). Igualmente, como la curva es muy plana alrededor del mínimo, la diferencia en PSNR es chica.
+
+        \subsubsection{Ruido espacialmente correlacionado}
+
+            El método supone ruido independiente entre píxeles. Para ver qué pasa cuando no se cumple, se calibró TV en tres casos con el mismo nivel de ruido (\textbf{Figura \ref{fig:ej3_correlacionado}} y \textbf{Tabla \ref{tab:ej3_correlacionado}}). El primero es ruido blanco independiente. El segundo es el mismo ruido después de comprimir en JPEG con calidad 85, como se distribuye ImageNet-C. El tercero es ruido gaussiano filtrado con un gaussiano de $\sigma_f = 1$ píxel, fuertemente correlacionado.
+
+            \begin{figure}[H] \centering
+                \includegraphics[width=0.95\linewidth]{img/ejercicio_3/ruido_correlacionado.pdf}
+                \caption{SS \textit{loss} (azul, eje izquierdo) y GT \textit{loss} del filtro normal (naranja, eje derecho) de TV según el ruido.}
+                \label{fig:ej3_correlacionado}
+            \end{figure}
+
+            \begin{table}[H] \centering \setstretch{1.05} \captionsetup{labelfont=bf}
+                \begin{tblr}{
+                    width=\linewidth, cells={valign=m, halign=c, font=\small}, colspec={Q[l] X[c] X[1.4,c] X[1.4,c] X[c]},
+                    rowsep=0.8pt, colsep=4pt, hlines, vlines,
+                    row{1}={bg=gray!15, font=\small\bfseries}, cell{4}{5}={bg=gray!25} }
+                    Ruido & PSNR ruidosa & \texttt{weight} J-inv. (PSNR) & \texttt{weight} óptimo GT (PSNR) & Pérdida [dB] \\
+                    Blanco independiente & 18,54 & 0,191 (27,50) & 0,139 (28,11) & 0,61 \\
+                    Blanco + JPEG $q{=}85$ & 21,12 & 0,062 (28,15) & 0,113 (28,29) & 0,14 \\
+                    Correlacionado $\sigma_f{=}1$ & 18,67 & 0,010 (19,21) & 0,397 (24,44) & 5,23 \\
+                \end{tblr}
+                \caption{Calibración de TV según el tipo de ruido (PSNR en dB).}
+                \label{tab:ej3_correlacionado}
+            \end{table}
+
+            Con ruido independiente, la diferencia de 0,61 dB proviene de lo explicado arriba: el mínimo de la SS \textit{loss} está en una zona muy plana y se compara contra el óptimo del filtro normal. Con JPEG, la compresión elimina parte del ruido de alta frecuencia (el PSNR sube a 21,12 dB) y correlaciona el resto dentro de cada bloque de $8\times8$. El método elige menos suavizado ($0{,}062$ contra $0{,}113$), aunque la pérdida es de sólo 0,14 dB. Con ruido correlacionado \textbf{el método falla}. La SS \textit{loss} crece en forma casi monótona y elige el menor \texttt{weight} de la grilla, que prácticamente no filtra (19,21 dB contra 24,44 dB del óptimo). Como los vecinos ``conocen'' el ruido del píxel enmascarado, la versión J-invariante puede predecirlo, y la SS \textit{loss} premia reproducir el ruido en lugar de quitarlo.
+
+    \subsection{Calibración sobre la imagen del conjunto (Parte B)}
+
+        A partir de aquí no se dispone de la imagen limpia, así que no se puede calcular PSNR ni SSIM. Para inspeccionar los resultados sin referencia se usa, además de la SS \textit{loss}, el \textbf{residuo}, es decir, la diferencia entre la imagen ruidosa y la filtrada. Si el filtro separó bien la señal del ruido, el residuo se ve como ruido uniforme. Si en cambio aparecen bordes o texturas del objeto, el filtro está borrando señal.
+
+        \subsubsection{Ruidosa, por defecto y calibrada}
+
+            La \textbf{Figura \ref{fig:ej3_wavelet}} compara las tres versiones que pide la consigna con el filtro Wavelet. La calibración eligió $\sigma = 0{,}131$ con la wavelet db2, y la SS \textit{loss} bajó de 0,01627 con los parámetros por defecto a 0,01569, un 3,6 \% menos. La diferencia se ve a simple vista. Por defecto se usa la wavelet db1 (Haar), cuyas funciones base son escalones, y la imagen queda con artefactos de bloque, sobre todo en la remera y en el fondo. Con db2 el resultado es más suave y conserva las escamas del pez. Los residuos de las tres versiones muestran los contornos de la remera y del pez, señal de que en todos los casos se pierde algo de detalle fino.
+
+            \begin{figure}[H] \centering
+                \includegraphics[width=\linewidth]{img/ejercicio_3/wavelet_calibracion.png}
+                \caption{Wavelet con parámetros por defecto y calibrados (arriba) y sus residuos (abajo).}
+                \label{fig:ej3_wavelet}
+            \end{figure}
+
+            La tercera columna es la salida J-invariante que devuelve \texttt{calibrate\_denoiser} y la cuarta, el filtro normal aplicado con los parámetros calibrados. Son casi iguales, pero la J-invariante descarta el valor del propio píxel y se aleja un poco más de la entrada (desvío del residuo de 0,1252 contra 0,1165). Lo habitual es \textbf{calibrar con la versión J-invariante y aplicar el filtro normal con los parámetros encontrados}, que es lo que se hizo en el resto de la actividad.
+
+        \subsubsection{Comparación entre familias}
+
+            La \textbf{Tabla \ref{tab:ej3_familias}} resume la calibración de las cuatro familias sobre la imagen principal, ordenadas por SS \textit{loss} mínima, y las \textbf{Figuras \ref{fig:ej3_familias}} y \textbf{\ref{fig:ej3_detalle}} muestran los resultados.
+
+            \begin{table}[H] \centering \setstretch{1.05} \captionsetup{labelfont=bf}
+                \begin{tblr}{
+                    width=\linewidth, cells={valign=m, halign=c, font=\small}, colspec={Q X[3,l] X[c] X[c] X[c] X[c] X[c]},
+                    rowsep=0.8pt, colsep=3pt, hlines, vlines,
+                    row{1}={bg=gray!15, font=\small\bfseries},
+                    row{2}={font=\small\bfseries}, cell{2}{5}={bg=gray!25} }
+                    Puesto & Familia y parámetros calibrados & SS \textit{loss} defecto & SS \textit{loss} calibrada & Mejora [\%] & Desvío residuo & $t$ calibración [s] \\
+                    1 & NL-Means: $h = 0{,}050$, \texttt{sigma} $= \hat\sigma$ & 0,01558 & 0,01510 & 3,1 & 0,1004 & 11,0 \\
+                    2 & TV: \texttt{weight} $= 0{,}10$ & 0,01520 & 0,01520 & 0,0 & 0,1047 & 5,3 \\
+                    3 & Wavelet: $\sigma = 0{,}131$, db2 & 0,01627 & 0,01569 & 3,6 & 0,1165 & 1,6 \\
+                    4 & Bilateral: $\sigma_{color} = 0{,}10$, $\sigma_{esp} = 2$ & 0,02013 & 0,01757 & 12,7 & 0,0857 & 18,4 \\
+                \end{tblr}
+                \caption{Calibración de las cuatro familias sobre la imagen principal del conjunto.}
+                \label{tab:ej3_familias}
+            \end{table}
+
+            \begin{figure}[H] \centering
+                \includegraphics[width=\linewidth]{img/ejercicio_3/familias_resultados.png}
+                \caption{Cada familia con parámetros por defecto (arriba) y calibrados (abajo).}
+                \label{fig:ej3_familias}
+            \end{figure}
+
+            \begin{figure}[H] \centering
+                \includegraphics[width=\linewidth]{img/ejercicio_3/familias_detalle.png}
+                \caption{Recorte central de la imagen calibrada (arriba) y residuo de la imagen completa (abajo).}
+                \label{fig:ej3_detalle}
+            \end{figure}
+
+            \begin{itemize}[label=\textbullet]
+                \item \textbf{NL-Means obtiene la menor SS \textit{loss}} y su residuo es el más uniforme, con menos contornos que los demás. Su punto débil es que tiende a ``acuarelar'' las texturas finas, y en el recorte las escamas quedan más lisas que con TV o Wavelet.
+                \item \textbf{En TV, el \texttt{weight} calibrado coincide con el valor por defecto} ($0{,}1$), así que la calibración confirma que ese valor ya era adecuado para este nivel de ruido.
+                \item \textbf{El bilateral es el que más mejora al calibrarse} (12,7 \%), pero sigue último. Su residuo tiene el menor desvío y, a la vez, la mayor cantidad de estructura (bordes de la remera, el pasto y las escamas). Es decir, deja ruido en la imagen y al mismo tiempo borra señal. Con $\sigma = 0{,}12$, las diferencias de intensidad que produce el ruido son del mismo orden que las de los bordes, y el término de rango no puede distinguirlos. Además, scikit-image completa el borde de la imagen con ceros, lo que deja un marco oscuro visible en la versión por defecto.
+            \end{itemize}
+
+    \subsection{Costo computacional}
+
+        Para cada combinación de la grilla, \texttt{denoise\_invariant} aplica el filtro una vez por máscara, así que la calibración cuesta aproximadamente $16 \cdot N \cdot t$, donde $N$ es el número de combinaciones y $t$ el tiempo de un filtrado. La \textbf{Tabla \ref{tab:ej3_costos}} compara ese valor estimado con el tiempo medido, sobre la imagen de $224\times224$ en color, en un procesador AMD Ryzen 5 7530U con un solo hilo. El tiempo de un filtrado es el promedio de 10 repeticiones. También se midió la variante aproximada de scikit-image (\texttt{approximate\_loss=True}), que evalúa una sola máscara.
+
+        \begin{table}[H] \centering \setstretch{1.05} \captionsetup{labelfont=bf}
+            \begin{tblr}{
+                width=\linewidth, cells={valign=m, halign=c, font=\small}, colspec={Q[l] X[1.3,c] Q X[c] X[c] X[c] X[c] X[c]},
+                rowsep=0.8pt, colsep=4pt, hlines, vlines,
+                row{1}={bg=gray!15, font=\small\bfseries} }
+                Familia & $t$ filtro [ms] & $N$ & $16 \cdot N \cdot t$ [s] & Calibración exacta [s] & Veces un filtrado & Calibración aprox. [s] & ¿Elige lo mismo? \\
+                Wavelet  & $3{,}3 \pm 0{,}3$  & 30 & 1,6  & 1,6  & 474 & 0,2 & no \\
+                TV       & $35{,}2 \pm 0{,}8$ & 15 & 8,4  & 5,3  & 150 & 0,4 & sí \\
+                NL-Means & $63{,}7 \pm 0{,}6$ & 12 & 12,2 & 11,0 & 173 & 0,8 & sí \\
+                Bilateral & $68{,}1 \pm 0{,}3$ & 15 & 16,4 & 18,4 & 270 & 1,2 & no \\
+            \end{tblr}
+            \caption{Costo de la calibración exacta y aproximada frente a un solo filtrado.}
+            \label{tab:ej3_costos}
+        \end{table}
+
+        El tiempo medido sigue aproximadamente al estimado. La mayor diferencia es la de TV, que tarda menos porque es iterativo y converge antes sobre las imágenes enmascaradas. Calibrar cuesta entre 150 y 474 veces lo que cuesta aplicar el filtro una vez, y las cuatro familias juntas suman unos 36 s para una imagen de apenas 50\,000 píxeles. La variante aproximada es unas 16 veces más rápida, pero en Wavelet y en el bilateral elige parámetros distintos de la exacta, porque una sola máscara da una estimación más ruidosa de la pérdida.
+
+    \subsection{Generalización a otras imágenes}
+
+        Para saber si los parámetros calibrados en una imagen sirven para otras, se calibró cada una de las ocho imágenes de la \textbf{Figura \ref{fig:ej3_dataset}} con la misma grilla de la imagen principal. Se comparó la SS \textit{loss} de sus parámetros propios con la de los parámetros \textbf{transferidos} de la fila 7. Como la constante $\sigma^2$ es la misma para ambos, el \textbf{exceso de SS \textit{loss}} (transferido menos propio) estima directamente cuánto aumenta el MSE contra la imagen limpia por no recalibrar. En la \textbf{Tabla \ref{tab:ej3_generalizacion}} se lo expresa en porcentaje de la SS \textit{loss} propia. Se dejó afuera el bilateral, que es la familia más lenta y la peor de las cuatro.
+
+        Convertir ese exceso a decibeles requeriría restar a cada SS \textit{loss} la varianza del ruido. En estas imágenes, el $\hat\sigma^2$ de \texttt{estimate\_sigma} resulta mayor que la propia SS \textit{loss}, porque el ruido está recortado y comprimido, y la textura de la escena infla la estimación. El MSE estimado daría negativo, así que se reporta el exceso relativo.
+
+        \begin{table}[H] \centering \setstretch{1.05} \captionsetup{labelfont=bf}
+            \begin{tblr}{
+                width=\linewidth, cells={valign=m, halign=c, font=\small}, colspec={Q[2.2cm] Q Q X[1.5,c] X[c] X[c]},
+                rowsep=0.8pt, colsep=4pt, hlines, vlines,
+                row{1}={bg=gray!15, font=\small\bfseries},
+                cell{2}{1}={r=5}{}, cell{7}{1}={r=3}{},
+                row{2}={bg=gray!5} }
+                Grupo & Fila & $\hat\sigma$ & Wavelet & TV & NL-Means \\
+                Misma clase & 0  & 0,132 & = & 0,26 (0,69) & $h{=}0{,}074$ (0,14) \\
+                            & 15 & 0,125 & $\sigma{=}0{,}108$ (1,65) & 0,14 (2,88) & = \\
+                            & 23 & 0,081 & $\sigma{=}0{,}084$ (1,60) & 0,16 (0,64) & = \\
+                            & 38 & 0,129 & $\sigma{=}0{,}108$ (2,10) & 0,14 (0,57) & = \\
+                            & 46 & 0,123 & = & = & = \\
+                Otra clase  & 5000  & 0,124 & $\sigma{=}0{,}108$, sym4 (1,18) & 0,12 (0,09) & = \\
+                            & 20000 & 0,122 & $\sigma{=}0{,}108$, sym4 (2,16) & = & = \\
+                            & 35000 & 0,123 & = & 0,26 (1,44) & $h{=}0{,}074$ (0,08) \\
+            \end{tblr}
+            \caption{Parámetros propios de cada imagen y, entre paréntesis, el exceso de SS \textit{loss} [\%] al usar los de la fila 7 ($\sigma{=}0{,}131$ con db2, \texttt{weight}${=}0{,}10$ y $h{=}0{,}050$). ``='' indica que coinciden con los de la fila 7.}
+            \label{tab:ej3_generalizacion}
+        \end{table}
+
+        \begin{itemize}[label=\textbullet]
+            \item \textbf{NL-Means se transfiere casi perfectamente}. Seis de las ocho imágenes eligen los mismos parámetros, y en las otras dos el exceso no llega al 0,15 \%.
+            \item \textbf{Wavelet y TV varían más}. El $\sigma$ de Wavelet va de 0,084 a 0,131 y el \texttt{weight} de TV, de 0,10 a 0,26, pero el exceso nunca supera el 2,9 \%. Como referencia, en la imagen sintética el MSE del óptimo de TV es de $1{,}5\times10^{-3}$, así que un exceso de $4\times10^{-4}$ (el peor caso, fila 15 en TV) equivale a perder alrededor de 1 dB.
+            \item \textbf{La clase de la imagen no es lo que más influye}. El exceso medio es similar en la misma clase y en las otras (Wavelet 1,07 \% contra 1,11 \%, TV 0,96 \% contra 0,51 \%). Lo que cambia los parámetros es el nivel efectivo del ruido y el contenido. La fila 23 es una foto muy oscura, donde el recorte en 0 reduce el ruido ($\hat\sigma = 0{,}081$), y por eso elige un $\sigma$ de Wavelet menor. Las filas 0 y 35000 tienen grandes zonas lisas (la red y el portarrollos) y prefieren un TV más fuerte.
+        \end{itemize}
 
     \subsection{Preguntas y análisis}
 
         \subsubsection*{Sobre J-invariance}
         \begin{itemize}[leftmargin=*]
-            \item \textbf{Explicar conceptualmente qué significa que un \textit{denoiser} sea J-invariante. ¿Por qué esta propiedad permite utilizar la \textit{self-supervised loss} como proxy de la \textit{groundtruth loss}?} 
-            
-                Desarrollar la respuesta acá \dots
-            
-            \item \textbf{¿Qué suposición crítica sobre el ruido es necesaria para que funcione el método de J-invariance?} 
-            
-                Desarrollar la respuesta acá \dots
-            
+            \item \textbf{Explicar conceptualmente qué significa que un \textit{denoiser} sea J-invariante. ¿Por qué esta propiedad permite utilizar la \textit{self-supervised loss} como proxy de la \textit{groundtruth loss}?}
+
+                Un \textit{denoiser} es J-invariante cuando la predicción de cada píxel no usa el valor observado de ese píxel, sino sólo el de los demás. Formalmente, para cada subconjunto $J$ de una partición de la imagen, la salida en $J$ no depende de la entrada en $J$. Los filtros habituales no lo son, porque el píxel central siempre participa de su propio promedio. Pero cualquiera se vuelve J-invariante si se enmascaran los píxeles de $J$, reemplazándolos por una interpolación de sus vecinos, se filtra y se conserva la salida sólo en $J$.
+
+                Esta propiedad permite usar la SS \textit{loss} porque anula el término cruzado de la descomposición de la pérdida. Si la predicción en $J$ no depende de $x_J$, el error de predicción es independiente del ruido en $J$, que tiene media nula, y su producto promedia cero. Queda entonces SS \textit{loss} = GT \textit{loss} + $\sigma^2$. Como $\sigma^2$ no depende de los parámetros del filtro, minimizar una equivale a minimizar la otra. Sin J-invarianza el término cruzado no se anula, y la SS \textit{loss} favorece al filtro que copia la entrada, porque la identidad la hace cero.
+
+            \item \textbf{¿Qué suposición crítica sobre el ruido es necesaria para que funcione el método de J-invariance?}
+
+                Que el ruido tenga \textbf{media nula y sea independiente entre píxeles}, o al menos entre cada subconjunto $J$ y el resto de la imagen, dada la señal. No hace falta que sea gaussiano ni que tenga la misma varianza en toda la imagen. El ruido de Poisson, cuya varianza depende de la señal, también cumple la condición, siempre que el ruido de un píxel no se pueda predecir a partir de sus vecinos.
+
             \item \textbf{En la práctica, ¿todos los tipos de ruido cumplen esta suposición? ¿Qué ocurriría con ruido correlacionado espacialmente?}
-            
-                Desarrollar la respuesta acá \dots
+
+                No. El ruido de lectura y el disparo (\textit{shot noise}) del sensor son prácticamente independientes, pero muchas etapas posteriores lo correlacionan. Entre ellas están la interpolación de color (\textit{demosaicing}), la compresión JPEG, el reescalado, el \textit{denoising} interno de las cámaras, el ruido de patrón por filas o columnas y la reconstrucción tomográfica en CT (\textit{Computed Tomography} o Tomografía Computada). Con ruido correlacionado, los vecinos de un píxel enmascarado contienen información sobre su ruido, y la versión J-invariante lo puede reproducir. La SS \textit{loss} deja de ser proxy de la GT \textit{loss} y favorece el poco suavizado. En el experimento con ruido filtrado ($\sigma_f = 1$), la calibración eligió el menor \texttt{weight} de la grilla y perdió 5,23 dB respecto del óptimo (\textbf{Tabla \ref{tab:ej3_correlacionado}}). Con la correlación leve del JPEG el efecto fue el mismo, aunque mucho menor (0,14 dB). Una forma de mitigarlo es usar máscaras más grandes que la longitud de correlación del ruido, o submuestrear la imagen antes de calibrar.
 
         \end{itemize}
-        
+
         \subsubsection*{Sobre la optimización}
         \begin{itemize}[leftmargin=*]
-            \item \textbf{Comparar las curvas de \textit{self-supervised loss} vs. \textit{ground-truth loss}. ¿Efectivamente tienen la misma forma y el mismo mínimo? ¿Qué tan precisa es esta aproximación?} 
-            
-                Desarrollar la respuesta acá \dots
-            
-            \item \textbf{¿El método de J-invariance encuentra el mismo óptimo que la optimización con \textit{ground truth} de la Parte A? ¿Por qué es esto significativo?} 
-            
-                Desarrollar la respuesta acá \dots
-            
-            \item \textbf{¿Cuál es el costo computacional de la calibración mediante J-invariance comparado con probar parámetros manualmente? ¿Es factible en un pipeline de producción?} 
-            
-                Desarrollar la respuesta acá \dots
+            \item \textbf{Comparar las curvas de \textit{self-supervised loss} vs. \textit{ground-truth loss}. ¿Efectivamente tienen la misma forma y el mismo mínimo? ¿Qué tan precisa es esta aproximación?}
+
+                Sí. En la \textbf{Figura \ref{fig:ej3_curvas}}, la SS \textit{loss} y la GT \textit{loss} de la versión J-invariante más $\sigma^2$ tienen la misma forma y el mismo mínimo en las cuatro familias. La diferencia entre ellas es del orden de $10^{-4}$, alrededor de un 1 \% del valor de la pérdida, y casi constante a lo largo del barrido, así que no desplaza el mínimo. La aproximación es menos precisa respecto del \textbf{filtro normal}, que es el que finalmente se aplica. Su curva coincide con las otras cerca del óptimo, pero no para parámetros chicos, y en TV su mínimo se corre de 0,133 a 0,174, aunque en una zona plana donde la diferencia de PSNR es pequeña.
+
+            \item \textbf{¿El método de J-invariance encuentra el mismo óptimo que la optimización con \textit{ground truth} de la Parte A? ¿Por qué es esto significativo?}
+
+                En tres de las cuatro familias (Wavelet, TV y NL-Means) encontró exactamente la misma combinación de la grilla que la búsqueda con la imagen limpia, con idéntico PSNR y SSIM (\textbf{Tabla \ref{tab:ej3_validacion}}). La excepción es el bilateral, que eligió $\sigma_{color} = 0{,}05$ en lugar de $0{,}10$ y perdió 0,75 dB. Su versión J-invariante se comporta distinto que la normal. Al enmascarar, el píxel central pasa a ser una interpolación ya suavizada, y el término de rango compara a los vecinos contra ese valor en lugar de contra el ruidoso, así que un $\sigma_{color}$ chico filtra más de lo que filtraría en el filtro normal. Es significativo porque demuestra que, en imágenes reales donde no existe la versión limpia, se pueden obtener los mismos parámetros que si se la tuviera. La calibración reemplaza a la referencia, que es justamente lo que falta fuera de un \textit{benchmark}.
+
+            \item \textbf{¿Cuál es el costo computacional de la calibración mediante J-invariance comparado con probar parámetros manualmente? ¿Es factible en un pipeline de producción?}
+
+                Cada combinación exige 16 filtrados, uno por máscara, así que la calibración cuesta unas $16 \cdot N$ veces un filtrado. En nuestro caso fue de 1,6 a 18,4 s por familia, entre 150 y 474 veces el tiempo de un filtrado (\textbf{Tabla \ref{tab:ej3_costos}}), y unas 16 veces más que la búsqueda en grilla con \textit{ground truth} (0,1 a 1,1 s). Probar parámetros a mano cuesta muchos menos cálculos, pero requiere tiempo de una persona, es subjetivo y no escala a muchas imágenes. La calibración, en cambio, es automática y reproducible.
+
+                Para producción, el costo crece con el tamaño de la imagen. Una foto de 12 megapíxeles tiene unas 240 veces más píxeles que las de $224\times224$, lo que llevaría la calibración a minutos por familia en CPU. Es factible \textbf{fuera de línea}, una vez por tipo de imagen, o en línea si se reduce el costo: calibrar sobre un recorte representativo, usar la pérdida aproximada, paralelizar las 16 máscaras, que son independientes, en varios núcleos o en GPU, y reemplazar la grilla por una búsqueda más eficiente, como la de sección áurea en un parámetro.
 
         \end{itemize}
 
         \subsubsection*{Sobre la generalización}
         \begin{itemize}[leftmargin=*]
             \item \textbf{Los parámetros óptimos encontrados para una imagen, ¿son transferibles a otras imágenes similares? Probar con múltiples imágenes del mismo dominio.}
-            
-                Desarrollar la respuesta acá \dots
+
+                En gran medida sí, cuando el ruido es el mismo (\textbf{Tabla \ref{tab:ej3_generalizacion}}). Usar los parámetros de la fila 7 en lugar de recalibrar aumentó la SS \textit{loss} en promedio un 1 \% en Wavelet y TV, y menos del 0,05 \% en NL-Means, con un máximo de 2,9 \%. Esto equivale a perder entre algunas décimas de dB y alrededor de 1 dB en el peor caso. La transferencia funcionó igual de bien entre clases distintas que dentro de la misma clase, porque todas las imágenes comparten el mismo proceso de ruido ($\sigma = 0{,}12$). Para un \textit{denoiser}, el ``dominio'' lo define principalmente el ruido y, en segundo lugar, el contenido. Las mayores diferencias aparecieron en una foto oscura, donde el recorte reduce el ruido efectivo, y en imágenes con grandes zonas lisas, que toleran más suavizado. Los filtros cuyos parámetros escalan con $\hat\sigma$, como NL-Means con \texttt{sigma} $= \hat\sigma$, son los que mejor se transfieren.
 
             \item \textbf{¿Sería posible pre-calibrar un denoiser para un tipo específico de imagen y luego aplicarlo sin recalibración a nuevas imágenes? ¿Qué factores determinarían la robustez de esta estrategia?}
-            
-                Desarrollar la respuesta acá \dots
-                
+
+                Sí, y es la estrategia razonable cuando la adquisición está controlada, por ejemplo radiografías de tórax del mismo equipo y protocolo. Se calibra sobre un conjunto representativo, eligiendo la combinación que minimiza la SS \textit{loss} promedio, y luego sólo se aplica el filtro. La robustez depende de que se mantenga estable lo que determinó el óptimo:
+                \begin{itemize}[label=\textbullet]
+                    \item el \textbf{nivel de ruido}, que varía con la dosis (mAs), la exposición o el ISO;
+                    \item el \textbf{tipo de ruido} y su correlación, que cambian si cambia el equipo, el núcleo de reconstrucción o el procesamiento interno;
+                    \item la \textbf{resolución}, porque los parámetros espaciales están en píxeles;
+                    \item la \textbf{normalización de intensidades} y el \textbf{contenido}, como pacientes con anatomía o implantes atípicos.
+                \end{itemize}
+                Para hacerla más robusta conviene expresar los parámetros en función del ruido estimado (por ejemplo $h = k\,\hat\sigma$), guardar una tabla por condición de adquisición y verificar periódicamente la SS \textit{loss} con la pérdida aproximada, que es barata, para detectar cuándo hace falta recalibrar.
+
         \end{itemize}
 
         \subsubsection*{Sobre la selección de filtros}
         \begin{itemize}[leftmargin=*]
-            \item \textbf{Al comparar diferentes familias de filtros ¿cuál resultó mejor para la imagen de prueba? ¿La \textit{self-supervised loss} es un criterio confiable para esta comparación?} 
-            
-                Desarrollar la respuesta acá \dots
-    
+            \item \textbf{Al comparar diferentes familias de filtros ¿cuál resultó mejor para la imagen de prueba? ¿La \textit{self-supervised loss} es un criterio confiable para esta comparación?}
+
+                NL-Means resultó la mejor, con una SS \textit{loss} de 0,01510, seguida muy de cerca por TV (0,01520), luego Wavelet (0,01569) y, lejos, el bilateral (0,01757). La SS \textit{loss} resultó un criterio confiable en la validación sintética, donde el orden por SS \textit{loss} coincidió exactamente con el orden por PSNR (\textbf{Tabla \ref{tab:ej3_validacion}}). Tiene sentido, porque si todas difieren de la GT \textit{loss} en la misma constante $\sigma^2$, comparar SS \textit{loss} entre familias es comparar su MSE contra la imagen limpia. Hay tres reservas. Compara las versiones J-invariantes, que en filtros como el bilateral se comportan distinto que la normal. Diferencias muy chicas, como el 0,7 \% entre NL-Means y TV, pueden quedar dentro de la variabilidad de una sola imagen. Y al basarse en el MSE, no mide la calidad percibida: NL-Means gana, pero alisa las escamas más que TV.
+
             \item \textbf{¿Hay escenarios donde un tipo de filtro es claramente superior a otros según la naturaleza del ruido o la estructura de la imagen?}
-            
-                Desarrollar la respuesta acá \dots
+
+                Sí. \textbf{NL-Means} se destaca con ruido independiente en imágenes con estructuras repetidas (texturas regulares, tejidos, patrones), porque encuentra muchos parches similares para promediar. \textbf{TV} es superior en imágenes casi constantes por partes (documentos, dibujos, máscaras, algunas imágenes médicas), ya que conserva bordes nítidos, aunque genera escalones en los degradés. \textbf{Wavelet} es la opción cuando el tiempo importa (3 ms contra 64 ms de NL-Means) y en contenido con detalles a varias escalas. El \textbf{bilateral} sólo es competitivo con ruido bajo frente al contraste de los bordes. Con el ruido de este conjunto, del mismo orden que esos contrastes, quedó último. Ninguno de los cuatro sirve para ruido impulsivo, donde la mediana es la indicada (Actividad 1). Para ruido dependiente de la señal (Poisson) o multiplicativo (\textit{speckle}, en ecografía o radar), conviene aplicar antes una transformación que estabilice la varianza, como la de Anscombe o el logaritmo.
 
         \end{itemize}
 
         \subsubsection*{Aplicabilidad práctica}
         \begin{itemize}[leftmargin=*]
             \item \textbf{Describir escenarios reales donde este método de calibración autosupervisada sería especialmente valioso y por qué.}
-            
-                Desarrollar la respuesta acá \dots
-            
+
+                Es especialmente valioso donde no se puede obtener una imagen limpia y el ruido cambia de una toma a otra:
+                \begin{itemize}[label=\textbullet]
+                    \item \textbf{Fotografía computacional nocturna}: el ruido depende del ISO y de la escena, y el teléfono no tiene referencia limpia.
+                    \item \textbf{Imágenes médicas}: en CT de baja dosis o en MRI (\textit{Magnetic Resonance Imaging} o Resonancia Magnética) rápida, no se puede repetir el estudio con más dosis o más tiempo sólo para obtener la referencia, y el nivel de ruido varía con cada paciente \cite{ej3:chang}.
+                    \item \textbf{Microscopía de fluorescencia y astronomía}: la luz disponible es poca y, en el primer caso, aumentar la exposición daña la muestra. Es la aplicación original del método \cite{ej3:batson}.
+                    \item \textbf{Inspección industrial con cámaras de bajo costo}: la iluminación y el desgaste del sensor cambian con el tiempo, y recalibrar sin intervención humana evita ajustes manuales.
+                \end{itemize}
+
             \item \textbf{¿Qué limitaciones prácticas enfrenta este método?}
-            
-                Desarrollar la respuesta acá \dots
+
+                \begin{itemize}[label=\textbullet]
+                    \item \textbf{Tiempo}: exige $16 \cdot N$ filtrados por familia, segundos para una imagen de $224\times224$ y minutos para una foto actual, lo que lo descarta para video en tiempo real si se calibra cada cuadro.
+                    \item \textbf{Independencia del ruido}: falla con ruido correlacionado, como se vio en el experimento (5,23 dB de pérdida), y casi todos los pipelines de cámara introducen algo de correlación.
+                    \item \textbf{Variabilidad de la estimación}: con una sola imagen chica, la SS \textit{loss} tiene fluctuaciones del orden de las diferencias entre parámetros cercanos. Para una calibración robusta convendría promediar varios cuadros o imágenes, que no siempre existen o tienen movimiento entre sí.
+                    \item \textbf{Optimiza la versión J-invariante}, que en algunos filtros (el bilateral) no tiene el mismo óptimo que el filtro normal.
+                    \item \textbf{Sólo minimiza el MSE}, sin considerar la percepción ni la tarea posterior, y depende de que la grilla contenga al óptimo.
+                \end{itemize}
 
             \item \textbf{Para pipelines de ingeniería:}
             \begin{itemize}[leftmargin=*]
                 \item \textbf{En un sistema de producción, ¿preferirías calibrar en línea (para cada imagen) o calibrar offline (una vez por tipo de imagen) y reutilizar parámetros? Justificar según el \textit{trade-off} entre calidad y velocidad.}
 
-                    Desarrollar la respuesta acá \dots
+                    Preferiría calibrar \textbf{fuera de línea}, por condición de adquisición (sensor y rango de ISO o dosis), y guardar los parámetros en una tabla indexada por el ruido estimado. Los resultados lo justifican. Calibrar costó de 1,6 a 18,4 s por familia contra 3 a 68 ms de aplicar el filtro, mientras que reutilizar parámetros de otra imagen con el mismo ruido aumentó la pérdida en promedio un 1 \% y como máximo un 2,9 \%. Es decir, se gana un factor de cientos en velocidad a cambio de una pérdida de calidad chica. Calibrar en línea se justifica cuando las condiciones varían de forma impredecible y la latencia no es crítica, como en el procesamiento por lotes de estudios médicos o de imágenes científicas, y aun así sobre un recorte o con la pérdida aproximada. Un esquema intermedio es calibrar fuera de línea y controlar en línea la SS \textit{loss} aproximada (unos 0,2 a 1,2 s), para recalibrar sólo cuando se detecta un cambio.
 
                 \item \textbf{¿Las métricas cuantitativas pueden reemplazar completamente la evaluación visual humana en el proceso de validación de un pipeline de \textit{denoising}? ¿En qué contextos sí y en cuáles no? }
 
-                    Desarrollar la respuesta acá \dots
+                    No completamente. Las métricas sirven para lo repetitivo y lo comparativo: barridos de parámetros, pruebas de regresión cuando cambia el código, comparación entre familias sobre muchas imágenes, y casos donde la imagen se usa en una medición automática, con una métrica que refleje esa tarea. La SS \textit{loss} tiene además la ventaja de no necesitar referencia. Pero en esta actividad se vieron sus límites. La SS \textit{loss} puso primero a NL-Means aunque alisa la textura de las escamas, deja de ser válida con ruido correlacionado y sólo es relativa, porque no indica si el resultado es bueno en términos absolutos. En la Actividad 2 se vio además que PSNR y SSIM pueden elegir configuraciones distintas. La evaluación humana sigue siendo necesaria cuando el destinatario es una persona, como en fotografía o en diagnóstico médico, donde un artefacto chico o una estructura fina borrada pesan poco en el MSE pero pueden cambiar un diagnóstico, y cuando no se puede verificar la suposición de independencia del ruido. Lo razonable es usar las métricas para filtrar y elegir, y validar visualmente una muestra representativa, por ejemplo inspeccionando los residuos como en la \textbf{Figura \ref{fig:ej3_detalle}}.
 
             \end{itemize}
 
