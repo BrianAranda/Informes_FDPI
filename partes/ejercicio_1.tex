@@ -1,29 +1,125 @@
 \section{Filtros de suavizado}
 
-    \subsection{Subtitulo}
+    En esta actividad se compara cómo responden tres filtros de suavizado, media, mediana y gaussiano, frente a dos tipos de ruido. Se contaminó una imagen limpia con ruido gaussiano y con ruido sal y pimienta. Después se aplicó cada filtro con tres tamaños y se midió el resultado con PSNR y SSIM. La implementación puede verse en el notebook del anexo.
 
-        Desarrollar el ejercicio por subsecciones queda prolijo \dots
+    \subsection{Imagen de referencia}
+
+        Se usó una foto de una disquería de Oberá, tomada con un Samsung A04 a ISO 500 y con poca luz. Es un JPEG en color de $6120\times6120$ píxeles. Se pasó a escala de grises, así el ruido, los filtros y las métricas trabajan sobre un solo canal. Después se redujo a $1020\times1020$ con interpolación por área, que promedia bloques de $6\times6$ píxeles.
+
+        \begin{figure}[H] \centering
+            \includegraphics{img/ejercicio_1/referencia.pdf}
+            \caption{Imagen de referencia con las zonas de estudio y detalle de la zona 1.}
+            \label{fig:ej1_referencia}
+        \end{figure}
+
+        La reducción tiene dos motivos. El primero es que a resolución completa el detalle de la foto ocupa varios píxeles, y un kernel de $3\times3$ casi no la cambia. El PSNR entre la foto y su media de $3\times3$ es de 46,7~dB, contra 30,1~dB en la imagen reducida. En la imagen reducida el detalle queda a la escala de los kernels de la consigna. El segundo motivo es que baja el ruido propio de la foto. En tres zonas lisas de la pared el desvío de los niveles de gris es de 0,9 a 1,4, contra 1,6 a 2,1 en la foto completa y para el ruido más chico considerado eso es menos del 1\% de la varianza. La imagen reducida se tomó como referencia.
+
+        La \textbf{Figura \ref{fig:ej1_referencia}} muestra la referencia con las cuatro zonas que se usan en el análisis. La zona 1 tiene la pared lisa, los bordes de las guitarras y las cuerdas, que miden un píxel de ancho. Por eso es la que se muestra en las grillas de resultados. La zona 2 es un pedazo de pared, la 3 una pila de casetes y la 4 una parte del mostrador.
+
+    \subsection{Contaminación con ruido}
+
+        El ruido gaussiano se sumó en niveles de gris, con media 0 y desvío $\sigma = 15$, 25 y 40. El resultado se recortó a $[0, 255]$ porque la imagen es de 8 bits. El ruido sal y pimienta se generó con una función que elige al azar el 5, el 10 o el 20\% de los píxeles y lleva la mitad a 0 y la otra mitad a 255.
+
+        La foto es oscura, ya que el 41\% de los píxeles está por debajo de 40. Por eso el recorte a $[0, 255]$ corta bastante ruido negativo. Con $\sigma = 40$ el 15,2\% de los píxeles queda en 0, el desvío real del ruido es 35,2 y la imagen ruidosa queda en promedio 3,5 niveles más clara.
+
+        La \textbf{Figura \ref{fig:ej1_ruidosas}} muestra la zona 1 con cada ruido. Debajo de cada panel están el PSNR y el SSIM de la imagen completa.
+
+        \begin{figure}[H] \centering
+            \includegraphics{img/ejercicio_1/ruidosas.pdf}
+            \caption{Zona 1 con cada nivel de ruido gaussiano y de sal y pimienta.}
+            \label{fig:ej1_ruidosas}
+        \end{figure}
+
+    \subsection{Filtros y métricas}
+
+        A cada imagen ruidosa se le aplicaron nueve filtros. El filtro de media reemplaza cada píxel por el promedio de los píxeles de una ventana cuadrada centrada en él, todos con el mismo peso. El filtro de mediana ordena los valores de esa ventana y se queda con el del medio. Los dos se probaron con ventanas cuadradas de 3, 5 y 7. El filtro gaussiano promedia con pesos que siguen una campana de Gauss, donde los vecinos cercanos pesan más. Se probó con $\sigma = 1$, 2 y 3, con una ventana de $6\sigma+1$ píxeles.
+
+        Cada resultado se comparó con la referencia con dos métricas. El PSNR (\textit{Peak Signal-to-Noise Ratio}) se calcula a partir del error cuadrático medio (MSE) como $\mathrm{PSNR} = 10\log_{10}(255^2/\mathrm{MSE})$, en decibeles. Mide el error píxel a píxel, y como el error se eleva al cuadrado, los errores grandes pesan mucho. El SSIM (\textit{Structural Similarity Index}) compara luminancia, contraste y estructura en ventanas de $7\times7$ píxeles y promedia el resultado. Vale 1 cuando las dos imágenes son iguales.
+
+        La \textbf{Figura \ref{fig:ej1_metricas}} reúne las métricas de las 54 combinaciones y de las seis imágenes sin filtrar. En cada columna el color va del peor al mejor de los nueve filtros, y el mejor valor está en negrita. La \textbf{Figura \ref{fig:ej1_filtros_gaussiano}} y \textbf{\ref{fig:ej1_filtros_sp}} muestran la zona 1 con los nueve filtros, para ruido gaussiano de $\sigma = 25$ y para sal y pimienta del 10\%. 
+
+        \begin{figure}[H] \centering
+            \includegraphics{img/ejercicio_1/metricas.pdf}
+            \caption{PSNR y SSIM de cada filtro para cada ruido.}
+            \label{fig:ej1_metricas}
+        \end{figure}
+
+        \begin{figure}[H] \centering
+            \includegraphics{img/ejercicio_1/filtros_gaussiano.pdf}
+            \caption{Zona 1 filtrada, con ruido gaussiano de $\sigma = 25$.}
+            \label{fig:ej1_filtros_gaussiano}
+
+            \vspace{0.4cm}
+            \includegraphics{img/ejercicio_1/filtros_sal_pimienta.pdf}
+            \caption{Zona 1 filtrada, con ruido sal y pimienta del 10\%.}
+            \label{fig:ej1_filtros_sp}
+        \end{figure}
 
     \subsection{Preguntas y análisis}
 
         \begin{itemize}[leftmargin=*]
             \item \textbf{¿Qué filtro resulta más efectivo para ruido gaussiano? ¿Y para ruido sal y pimienta? Explicar por qué, relacionando el tipo de operación (lineal vs. no lineal) con la naturaleza estadística del ruido.}
-            
-                Desarrollar la respuesta acá \dots
-            
+
+                Para ruido gaussiano el más efectivo es el filtro gaussiano, que tiene el mejor PSNR en los tres niveles. Este ruido cambia todos los píxeles con desvíos chicos y de media cero, así que al promediar vecinos los desvíos se compensan. El gaussiano borra menos que la media porque da más peso a los cercanos.
+
+                Para sal y pimienta el más efectivo es la mediana de $3\times3$. Este ruido cambia pocos píxeles, pero a 0 o a 255. Un filtro lineal no puede compensar esos valores, solo los reparte entre los vecinos y deja manchas (\textbf{Figura \ref{fig:ej1_filtros_sp}}, paneles a y g). La mediana es no lineal y se queda con el valor del medio, así que deja afuera los extremos. Con el 10\% de ruido da 30,58~dB, contra 22,23~dB de la media de $3\times3$.
+
             \item \textbf{¿Cómo afecta el tamaño del kernel al nivel de suavizado? ¿Existe un tamaño óptimo? ¿Qué se pierde al aumentar excesivamente el tamaño del kernel?}
-            
-                Desarrollar la respuesta acá \dots
-            
-            \item \textbf{Comparar visualmente y cuantitativamente (PSNR, SSIM) las imágenes filtradas. ¿Existe correlación entre los valores de estas métricas y la percepción visual de calidad? ¿En qué casos podrían divergir?}
-            
-                Desarrollar la respuesta acá \dots
-            
+
+                Cuanto más grande es el kernel, más vecinos entran en el cálculo y más se suaviza. Se quita más ruido, pero también se borra más detalle. Por eso existe un tamaño óptimo, que crece con el nivel de ruido (\textbf{Figura \ref{fig:ej1_tamano}}, donde los puntos marcan el máximo de cada curva). Con la media el PSNR elige $3\times3$ para $\sigma = 15$ y $5\times5$ para $\sigma = 40$, y con la mediana pasa de $3\times3$ a $5\times5$ con el 20\% de sal y pimienta.
+
+                %\vspace{-0.1 cm}
+                \begin{figure}[H] \centering
+                    \includegraphics[width=0.95\linewidth]{img/ejercicio_1/tamano_kernel.pdf}
+                    \caption{PSNR y SSIM según el tamaño del filtro.}
+                    \label{fig:ej1_tamano}
+                \end{figure}
+
+                Con un kernel demasiado grande se pierden el detalle fino y la nitidez de los bordes. Con la media de $7\times7$ o el gaussiano de $\sigma = 3$ las cuerdas de las guitarras ya no se ven y los contornos quedan borrosos.
+
+            \item \textbf{Comparar visual y cuantitativamente las imágenes filtradas. ¿Existe correlación entre los valores de estas métricas y la percepción visual de calidad? ¿En qué casos podrían divergir?}
+
+                En general sí. Con sal y pimienta las dos métricas eligen la mediana de $3\times3$, que también es la que se ve mejor. Con ruido gaussiano pueden divergir cuando un filtro cambia ruido por desenfoque. Con $\sigma = 25$, la mediana de $3\times3$ tiene mejor PSNR que el gaussiano de $\sigma = 3$, 26,22 contra 24,87~dB, pero peor SSIM, 0,555 contra 0,731 (\textbf{Figura \ref{fig:ej1_percepcion}}). La mediana queda nítida pero con ruido en la pared (b), y el gaussiano queda limpio pero borroso (c).
+                
+                \vspace{0.25 cm}
+                \begin{figure}[H] \centering
+                    \makebox[\linewidth][r]{\includegraphics{img/ejercicio_1/metricas_percepcion.pdf}}
+                    \caption{PSNR contra SSIM de todos los resultados y mapas de SSIM local.}
+                    \label{fig:ej1_percepcion}
+                \end{figure}
+                
+                \vspace{-0.25 cm}
+                Los mapas de SSIM local muestran en negro dónde el resultado se aleja de la referencia. La mediana pierde en la pared (d) y el gaussiano en los bordes (e). El SSIM castiga mucho el ruido que queda en las zonas lisas, y el PSNR castiga más los errores grandes de los bordes. Cuál se ve mejor depende de qué molesta más, el granulado o el desenfoque.
+
             \item \textbf{El filtro de mediana, al ser no lineal, ¿presenta alguna ventaja adicional respecto a la preservación de bordes en comparación con el filtro de promedio?}
-            
-                Desarrollar la respuesta acá \dots
-            
-            \item \textbf{¿Por qué el filtro gaussiano, a diferencia del filtro de promedio simple, produce un suavizado más ``natural'' sin introducir artefactos de bloque?} 
-            
-                Desarrollar la respuesta acá \dots
+
+                Sí, conserva mejor los bordes netos. La \textbf{Figura \ref{fig:ej1_perfil}} muestra la zona 4 ampliada, sin ruido. Con la mediana de $5\times5$ el borde de abajo del mostrador queda neto como en la referencia, y con la media queda difuso. Cerca de un borde más de la mitad de la ventana cae de un mismo lado, y la mediana elige un valor de ese lado.
+
+                \begin{figure}[H] \centering
+                    \includegraphics{img/ejercicio_1/perfil_borde.pdf}
+                    \caption{Zona 4 ampliada con media y mediana de $5\times5$.}
+                    \label{fig:ej1_perfil}
+                \end{figure}
+                
+                \vspace{-0.25 cm}
+                Como contra, la mediana borra los detalles más angostos que la mitad de su ventana. En el mostrador desaparece la ranura entre las dos tablas, que con la media solo se suaviza, y en la zona 1 desaparecen las cuerdas de las guitarras (\textbf{Figura \ref{fig:ej1_filtros_sp}} e y f).
+
+            \item \textbf{¿Por qué el filtro gaussiano, a diferencia del filtro de promedio simple, produce un suavizado más ``natural'' sin introducir artefactos de bloque?}
+
+                Por la forma de sus pesos. La media da el mismo peso a toda la ventana cuadrada y ninguno afuera, así que un punto aislado se vuelve un cuadrado. El gaussiano da pesos que bajan de forma suave con la distancia y son iguales en todas las direcciones, así que el punto se vuelve una mancha redonda. Se comparan la media de $7\times7$ y el gaussiano de $\sigma = 2$, que suavizan en la misma medida porque tienen la misma varianza. El corte brusco de la ventana cuadrada también hace que la media deje pasar algo de detalle fino con el contraste invertido, como muestra su ganancia negativa en la \textbf{Figura \ref{fig:ej1_respuesta}}.
+
+                \begin{figure}[H] \centering
+                    \makebox[\linewidth][r]{\includegraphics{img/ejercicio_1/respuesta_frecuencia.pdf}}
+                    \caption{Respuesta en frecuencia de la media de $7\times7$ y del gaussiano de $\sigma = 2$.}
+                    \label{fig:ej1_respuesta}
+                \end{figure}
+
+                \vspace{-0.25 cm}
+                La \textbf{Figura \ref{fig:ej1_media_gaussiano}} muestra el efecto en dos zonas. Sobre la pared con sal y pimienta, la media deja cada impulso como un cuadrado (a), que es el artefacto de bloque, y el gaussiano deja manchas difusas (b). En los casetes quedan rayas falsas con la media (c) y no con el gaussiano (d).
+
+                \begin{figure}[H] \centering
+                    \makebox[\linewidth][r]{\includegraphics{img/ejercicio_1/media_gaussiano_zonas.pdf}}
+                    \caption{Zonas 2 y 3 con media de $7\times7$ y gaussiano de $\sigma = 2$.}
+                    \label{fig:ej1_media_gaussiano}
+                \end{figure}
         \end{itemize}
