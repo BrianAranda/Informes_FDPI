@@ -1,0 +1,43 @@
+\section{Anexo} \label{sec:anexo}
+
+    Códigos utilizados para el desarrollo de este trabajo. Todos están en la carpeta \texttt{code/tf} del repositorio. Los datos se descargan en \texttt{code/tf/datos}, que no se sube al repositorio, y los pesos del modelo del PFI se leen de la carpeta que indica la variable \texttt{PESOS\_PFI}.
+
+    \begin{itemize} \raggedright
+        \item Adquisición, paletas, calibración y mapeo de pseudocolor (prototipo completo):
+            \href{https://github.com/BrianAranda/Informes_FDPI/blob/tf/code/tf/prototipo_tf.ipynb}
+            {\textcolor{blue}{prototipo\_tf.ipynb}}
+
+        \item Inferencia y Grad-CAM con el modelo del PFI:
+            \href{https://github.com/BrianAranda/Informes_FDPI/blob/tf/code/tf/modelo_pfi.py}
+            {\textcolor{blue}{modelo\_pfi.py}}
+
+        \item Detección y eliminación automática de rótulos:
+            \href{https://github.com/BrianAranda/Informes_FDPI/blob/tf/code/tf/rotulos.py}
+            {\textcolor{blue}{rotulos.py}} y su control sobre 800 imágenes,
+            \href{https://github.com/BrianAranda/Informes_FDPI/blob/tf/code/tf/exp_rotulos.py}
+            {\textcolor{blue}{exp\_rotulos.py}}
+
+        \item Evidencia de sesgo por rótulos en 20 ojos Orbscan:
+            \href{https://github.com/BrianAranda/Informes_FDPI/blob/tf/code/tf/exp_orbscan.py}
+            {\textcolor{blue}{exp\_orbscan.py}}
+
+        \item Conversión Pentacam a Orbscan y formato común:
+            \href{https://github.com/BrianAranda/Informes_FDPI/blob/tf/code/tf/mapeo.py}
+            {\textcolor{blue}{mapeo.py}}
+
+        \item Validación con el modelo del PFI en 20 casos Pentacam y control con Orbscan limpio:
+            \href{https://github.com/BrianAranda/Informes_FDPI/blob/tf/code/tf/exp_pentacam.py}
+            {\textcolor{blue}{exp\_pentacam.py}} y
+            \href{https://github.com/BrianAranda/Informes_FDPI/blob/tf/code/tf/exp_orbscan_limpio.py}
+            {\textcolor{blue}{exp\_orbscan\_limpio.py}}
+
+        \item Experimento aparte con la última capa reentrenada y diagnóstico de huecos y resolución:
+            \href{https://github.com/BrianAranda/Informes_FDPI/blob/tf/code/tf/exp_formato_comun.py}
+            {\textcolor{blue}{exp\_formato\_comun.py}} y
+            \href{https://github.com/BrianAranda/Informes_FDPI/blob/tf/code/tf/exp_huecos.py}
+            {\textcolor{blue}{exp\_huecos.py}}
+
+        \item Figuras de las partes 2 y 3:
+            \href{https://github.com/BrianAranda/Informes_FDPI/blob/tf/code/tf/figuras_tf.py}
+            {\textcolor{blue}{figuras\_tf.py}}
+    \end{itemize}

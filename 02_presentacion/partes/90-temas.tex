@@ -1,0 +1,41 @@
+% LTeX: enabled=false
+% Tabla de unidades y temas de la materia, después del desarrollo y antes de las preguntas.
+% Son los mismos 18 temas del informe (01_informe_explicativo/partes/temas.tex),
+% resumidos en una matriz tema por parte del trabajo.
+% Antes de \input se fija \tema{..} con el número que le toca en el índice de la variante.
+
+\begin{frame}{Temas de la materia}{dónde se aplica cada tema del programa}
+    \centering\scriptsize
+    \def\si{\tikz[baseline=-0.6ex]\fill[azul] (0, 0) circle (2.2pt);}
+    \def\no{\textcolor{gray}{--}}
+    \begin{tblr}{
+        colspec = {Q[c, m, 2.35cm] Q[l, m, 6.6cm] Q[c, m, 1.55cm] Q[c, m, 1.3cm] Q[c, m, 1.1cm]},
+        row{1} = {bg=azul, fg=white, font=\bfseries}, hlines = {gray!50}, rowsep = 0.1pt, colsep = 3pt,
+        cell{2}{1} = {r=4}{}, cell{6}{1} = {r=6}{}, cell{12}{1} = {r=4}{}, cell{16}{1} = {r=4}{},
+        cell{2-19}{1} = {font=\bfseries\color{azul}},
+        row{19} = {fg=gray}}
+        Unidad & Tema del programa & Adquisición & Rotulado & Mapeo \\
+        1. La imagen digital y su adquisición
+          & Sensores: hendidura y Placido contra Scheimpflug & \si & & \\
+          & Parámetros: bits efectivos, PNG contra JPEG & \si & & \\
+          & Captura adecuada: zonas sin dato válido & \si & & \\
+          & Cadena de adquisición hasta el archivo & \si & & \\
+        2. Elementos de la imagen y transformaciones
+          & Resolución: px/mm y píxeles útiles en 9~mm & \si & \si & \\
+          & Espacios de color RGB, HSV, CIELab y $\Delta E$ & \si & & \si \\
+          & Histograma: colores únicos y paletas & \si & & \si \\
+          & Ruido digital: compresión JPEG & \si & & \\
+          & Transformaciones geométricas: escalado y espejado & & \si & \si \\
+          & Umbralización por saturación, luminancia y croma & & \si & \si \\
+        3. Filtros de imágenes
+          & Manipulación de histograma por cuantiles (\textit{pool}) & & & \si \\
+          & Mediana y transformada de distancia & & & \si \\
+          & Morfología: cierre, dilatación y apertura & & \si & \si \\
+          & Operaciones aritmético-lógicas con máscaras & & \si & \\
+        4. Análisis espectral y de regiones
+          & Segmentación con \textit{k-means} en CIELab & & & \si \\
+          & Extracción de regiones: componentes conexas & & \si & \si \\
+          & Preprocesamiento para IA: Grad-CAM y oclusión & & \si & \si \\
+          & Transformada de Fourier 2D: no se aborda & \no & \no & \no \\
+    \end{tblr}
+\end{frame}

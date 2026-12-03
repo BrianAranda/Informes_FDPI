@@ -1,0 +1,19 @@
+\section{Conclusiones}
+
+    \subsection{Respuesta a cada parte}
+
+        \textbf{Adquisición.} El Orbscan y el Pentacam miden la córnea con principios distintos, hendiduras paralelas con disco de Placido y cortes radiales de Scheimpflug, y eso se traslada a la imagen. El valor medido llega al archivo solo como una banda de color, con entre 4,6 y 5,3~bits efectivos. Los mapas de Kaggle tienen unas 6 veces menos píxeles dentro del círculo de 9~mm y están comprimidos en JPEG, que cambia de banda el 7,4\,\% de los píxeles. El Orbscan deja huecos sin dato que el Pentacam completa. Para el producto conviene pedir los estudios exportados en PNG o PDF.
+
+        \textbf{Rotulado.} La hipótesis se confirma en parte. Los grados del borde influyen en la paquimetría del modelo del PFI: en 7 de 20 ojos su máximo de Grad-CAM está fuera del círculo de 9~mm y borrarlos cambia 4 de 20 predicciones, como el queratocono 9KKWQ\_OS, que pasa de no detectado a detectado. La fusión de los cuatro mapas no cambia, porque los otros tres miran el interior. OD/OS y N/T no se pueden probar con el modelo, porque el Orbscan no dibuja OD/OS y N/T ya estaba tapado, pero delatan el ojo con un AUC de 0,98 a 1,00 cuando la imagen se espeja. El método automático detecta y elimina todos los rótulos del borde en las 800 imágenes del control, poniendo en blanco lo que está fuera del círculo de 9~mm, con una pérdida media del 4,6\,\% del dato del Orbscan.
+
+        \textbf{Mapeo de pseudocolor.} El mapeo físico de la paquimetría funciona: el valor de la banda Orbscan asignada se aparta 15,5~µm del número impreso por el Pentacam, y el centro de los ojos normales cae en la misma banda en los dos equipos. La segunda hipótesis, en cambio, no se confirma. Ningún modelo clasifica los Pentacam convertidos como clasifica a los Orbscan. El modelo del PFI depende de las marcas internas del Orbscan (la grilla, los anillos y los números) y falla igual con un Orbscan al que se le sacan las marcas (AUC de 0,77), así que no sirve para juzgar el mapeo. Una última capa reentrenada sobre el formato limpio detecta todos los queratoconos Orbscan de prueba, pero ve normales a los 20 casos Pentacam, porque el mapeo por \textit{pool} del axial y las elevaciones deja a los queratoconos Pentacam en las bandas de los normales.
+
+    \subsection{Qué sigue}
+
+        \begin{enumerate}[label=\textbf{\arabic*)}]
+            \item Calibrar el axial y las elevaciones con los números que el Pentacam imprime dentro del mapa, como se hizo con la paquimetría, para reemplazar el mapeo por \textit{pool} por uno físico.
+            \item Entrenar el modelo del PFI desde el principio con el formato común limpio, para que no dependa de las marcas de ningún equipo, y aplicar la misma eliminación de rótulos al entrenar y al predecir.
+            \item Separar las pantallas y escalas que mezcla Kaggle en el mapa sagital, como se hizo con las dos escalas de la paquimetría.
+            \item Validar con más casos Pentacam, idealmente de los centros de Misiones y con su exportación en PNG, para calibrar un umbral propio y achicar los intervalos de confianza.
+            \item Decidir qué hacer con los números y letras de adentro del mapa, que delatan el ojo si la imagen se espeja.
+        \end{enumerate}

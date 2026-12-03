@@ -1,0 +1,24 @@
+% LTeX: enabled=false
+% Preguntas y agradecimientos
+\tema{}
+
+\begin{frame}[plain]
+    \centering\vfill
+    {\usebeamercolor[fg]{title}\LARGE\bfseries ¿Preguntas?\par}
+    \vspace{0.8cm}
+    \includegraphics[height=2.6cm]{3_formato_comun.pdf}
+    \vfill
+\end{frame}
+
+\begin{frame}[plain]
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=south west] at ([xshift=0.9cm, yshift=0.6cm]current page.south west)
+            {\includegraphics[height=0.6cm]{logo_unam_negro.png}};
+        \node[anchor=south east] at ([xshift=-0.9cm, yshift=0.6cm]current page.south east)
+            {\includegraphics[height=0.8cm]{logo_fi_unam_negro.png}};
+    \end{tikzpicture}
+    \centering
+    {\fontsize{28}{30}\selectfont\bfseries ¡Gracias!\par}
+    \vspace{0.5cm}
+    \parbox{0.9\textwidth}{\centering\small Al equipo docente de Fundamentos del Procesamiento Digital de Imágenes.}
+\end{frame}

@@ -1,0 +1,234 @@
+\section{Parte 3: Mapeo de pseudocolor}
+
+    El modelo del PFI aprendió a leer los colores del Orbscan. El Pentacam usa otra escala, así que un mismo espesor se dibuja con otro color. Esta parte propone un mapeo que lleva cada color Pentacam al color Orbscan que representa el mismo valor medido, y lo valida de dos formas: con los números que el propio Pentacam imprime sobre el mapa, y con el modelo del PFI sobre 20 casos Pentacam.
+
+    \subsection{Paletas de cada equipo}
+
+        Ninguno de los dos conjuntos de datos trae la barra de colores, así que las paletas se reconstruyen a partir de los propios mapas (\textbf{Figura \ref{fig:paletas}}). En el Orbscan, que guarda PNG sin pérdida, cada banda es un color exacto y alcanza con tomar los colores que más se repiten dentro del círculo. En el Pentacam, el JPEG mezcla los colores en los bordes entre bandas, así que la paleta se obtiene agrupando los píxeles con \textit{k-means} en CIELab. Después cada paleta se ordena por vecindad, porque dos colores que aparecen pegados en el mapa son valores vecinos de la escala.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=\linewidth]{img/tf/paletas.png}
+            \caption{Paletas reconstruidas de cada mapa y equipo, ordenadas por vecindad.}
+            \label{fig:paletas}
+        \end{figure}
+
+        Las paletas Orbscan tienen 24 colores en la paquimetría, 31 en el axial y 36 y 37 en las elevaciones anterior y posterior. Las del Pentacam tienen 31 y 37 colores en la paquimetría, porque Kaggle mezcla dos escalas (A y B), 33 en el axial y 34 y 40 en las elevaciones. Entre 24 y 40 colores equivalen a entre 4,6 y 5,3~bits efectivos, como se vio en la Parte~1.
+
+    \subsection{Calibración de la paquimetría}
+
+        El orden de la paleta no dice cuántos micrómetros vale cada color. Para eso hace falta una referencia en µm, y la paquimetría es el único mapa que la tiene en los dos equipos.
+
+        En el \textbf{Orbscan} la referencia es el CSV de CornOrb, que trae el espesor en el punto más delgado y en el centro de cada ojo. Se tomó el color del mapa en esos dos puntos para todos los ojos (2.786 muestras). El orden de la paleta sigue al espesor con $\rho = 0{,}98$, y 16 bandas quedan calibradas entre 322 y 616~µm, con una separación mediana de 21~µm entre bandas vecinas (\textbf{Figura \ref{fig:escala_orbscan}}). Las 8 bandas más gruesas casi no aparecen en el CSV y se extrapolan con ese mismo paso, hasta 784~µm.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=0.8\linewidth]{img/tf/3_escala_orbscan.png}
+            \caption{Espesor del CSV de CornOrb para cada banda de la paleta de paquimetría Orbscan.}
+            \label{fig:escala_orbscan}
+        \end{figure}
+
+        En el \textbf{Pentacam} no hay CSV, pero el mapa imprime el espesor en recuadros a lo largo de una línea que sale del punto más delgado. Se armó un lector propio de esos números. El lector ubica los recuadros, aísla cada dígito por componentes conexas y lo compara por vecino más cercano con 52 números etiquetados a mano, de los que acierta 36 exactos y 44 con un error de hasta 10~µm. Se leyeron 2.153 números de 545 imágenes y se conservaron las 366 imágenes en las que los valores crecen desde el punto más delgado, que es lo que el mapa muestra.
+
+        Con esas lecturas aparecieron dos escalas de color distintas para la paquimetría (\textbf{Figura \ref{fig:escalas_pentacam}}). Se separaron con un algoritmo EM (\textit{Expectation-Maximization} o esperanza-maximización) simple, que en cada vuelta asigna cada imagen a la escala que mejor predice sus números a partir del color y recalcula las escalas. La escala A tiene 318 imágenes y la B, 48. Dentro de cada escala, el color predice el número impreso con un error mediano de 3,5~µm (A) y 4,8~µm (B), y el orden de la paleta sigue al espesor con $\rho = 0{,}94$ y $0{,}93$. La escala B está en el 27\,\% de las imágenes de prueba de Kaggle y solo en el 7\,\% de las de entrenamiento, algo que afecta a cualquier modelo que use ese conjunto de datos.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=\linewidth]{img/tf/0_escalas_pentacam.png}
+            \caption{Dos paquimetrías Kaggle con números impresos parecidos y escalas de color distintas.}
+            \label{fig:escalas_pentacam}
+        \end{figure}
+
+    \subsection{Mapeo propuesto y rangos}
+
+        El mapeo de la paquimetría es físico. Cada color Pentacam se pasa a µm con la calibración de su escala y toma la banda Orbscan cuyo valor está más cerca (\textbf{Figura \ref{fig:vinculos}}). Los colores que caen fuera del rango Orbscan se asignan a la banda del extremo, como hace el propio equipo con los valores fuera de escala. La escala de una imagen nueva se elige viendo qué paleta explica más píxeles del círculo, y esa elección coincide con la del EM en el 97\,\% de las imágenes. La \textbf{Tabla \ref{tab:rangos}} resume los rangos de origen y destino.
+
+        \begin{table}[H] \centering \setstretch{1.05}
+            \caption{Rangos de la paquimetría en cada escala y bandas Orbscan de destino.}
+            \label{tab:rangos}
+            \begin{tblr}{
+                width = \linewidth, cells = {valign = m, halign = c}, colspec = {X[1.5]X[1]X[1]X[1]}, rowsep = 1 pt, hlines, vlines,
+                row{1} = {bg = gray!15, font = \bfseries}, column{1} = {halign = l}}
+                & Orbscan (destino) & Pentacam, escala A & Pentacam, escala B \\
+                Colores de la paleta & 24 & 31 & 37 \\
+                Colores calibrados & 16 & 24 & 9 \\
+                Rango calibrado & 322 a 616~µm & 460 a 711~µm & 478 a 596~µm \\
+                Paso entre colores & 21~µm & 10~µm hasta 610~µm & 6 a 15~µm \\
+                Rango de toda la paleta & 322 a 784~µm & 460 a 728~µm & 478 a 876~µm \\
+                Bandas Orbscan de destino & -- & 441 a 700~µm & 459 a 784~µm \\
+            \end{tblr}
+        \end{table}
+
+        Las dos escalas Pentacam son más finas que la Orbscan, con 10~µm por color contra 21~µm, así que el mapeo junta dos o tres colores Pentacam en cada banda Orbscan. En la escala A los colores por encima de 615~µm tienen pocas lecturas y su calibración es menos confiable, y en la escala B solo 9 colores tienen lecturas. Los colores sin lecturas se interpolan entre los vecinos calibrados.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=\linewidth]{img/tf/3_vinculos_paquimetria.png}
+            \caption{Valor en µm de cada color Pentacam y banda Orbscan que se le asigna.}
+            \label{fig:vinculos}
+        \end{figure}
+
+        Para el axial y las elevaciones no hay números en recuadros que permitan calibrar. Para ellos se usa un mapeo por \textit{pool} de imágenes: se igualan por cuantiles los histogramas de colores de los ojos normales de los dos conjuntos de datos, que es la especificación de histograma de la Unidad~3 aplicada a índices de paleta. Ese mapeo conserva el orden de los colores, pero no el valor. En la paquimetría, donde se puede comparar con el mapeo físico, asigna la misma banda solo en el 10\,\% de los colores, queda a una banda o menos en el 32\,\% y se aparta 41~µm en promedio. Por eso las conversiones del axial y las elevaciones son ilustrativas. Las elevaciones tienen además otro problema: cada equipo mide la elevación respecto de su propia esfera de referencia, e igualar colores no corrige esa diferencia. La \textbf{Figura \ref{fig:vinculos_todos}} muestra los vínculos de los cuatro mapas y la \textbf{Figura \ref{fig:escalas_tres}} la paleta Orbscan, la Pentacam y la Pentacam convertida.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=\linewidth]{img/tf/3_vinculos_todos.png}
+            \caption{Color Orbscan asignado a cada color Pentacam en los cuatro mapas.}
+            \label{fig:vinculos_todos}
+        \end{figure}
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=0.8\linewidth]{img/tf/3_escalas_tres.png}
+            \caption{Paleta de paquimetría Orbscan, Pentacam y Pentacam convertida a la paleta Orbscan.}
+            \label{fig:escalas_tres}
+        \end{figure}
+
+    \subsection{Validación física}
+
+        La paquimetría convertida se validó contra los números que imprime el Pentacam, en las imágenes de prueba de Kaggle (\textbf{Tabla \ref{tab:validacion_fisica}} y \textbf{Figura \ref{fig:validacion_fisica}}). El valor de la banda Orbscan asignada se aparta 15,5~µm en promedio del número impreso. Como la banda Orbscan mide 21~µm, la sola cuantización ya aporta unos 6~µm de error ($21/\sqrt{12}$, el desvío de un error uniforme dentro de la banda). El espesor mínimo, que es el dato clave del queratocono, se aparta entre 16 y 20~µm, con un sesgo menor a 5~µm.
+
+        \begin{table}[H] \centering \setstretch{1.05}
+            \caption{Error de la paquimetría convertida contra los números impresos por el Pentacam (imágenes de prueba).}
+            \label{tab:validacion_fisica}
+            \begin{tblr}{
+                width = \linewidth, cells = {valign = m, halign = c}, colspec = {X[3]X[0.6]X[1.6]}, rowsep = 1 pt, hlines, vlines,
+                row{1} = {bg = gray!15, font = \bfseries}, column{1} = {halign = l}}
+                Comparación & $n$ & Error absoluto medio ↓ \\
+                Número impreso contra el valor del color Pentacam (escala A) & 234 & 14,3~µm \\
+                Número impreso contra el valor de la banda Orbscan asignada (escala A) & 234 & 15,5~µm (p90: 34,7~µm) \\
+                Mínimo impreso contra mínimo del mapa convertido (escala A) & 275 & 20,1~µm (sesgo: $-3{,}0$~µm) \\
+                Mínimo impreso contra mínimo del mapa convertido (escala B) & 40 & 16,1~µm (sesgo: $+4{,}8$~µm) \\
+            \end{tblr}
+        \end{table}
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=0.55\linewidth]{img/tf/3_validacion.png}
+            \caption{Número impreso por el Pentacam contra el valor de la banda Orbscan asignada.}
+            \label{fig:validacion_fisica}
+        \end{figure}
+
+    \subsection{Formato común}
+
+        Para que el modelo reciba mapas comparables, los dos equipos se llevan a un mismo formato: paleta Orbscan, círculo de 9~mm a 54~px/mm, imagen de $540 \times 540$~px y fondo blanco. En el Pentacam convertido, los píxeles que no tienen un color de paleta, como los números, los círculos y las líneas finas, se detectan porque difieren en más de 45 niveles de la mediana de su vecindad de $5 \times 5$~px, y se rellenan con el color de paleta más cercano mediante la transformada de distancia. Para el modelo del PFI los ojos izquierdos se espejan respecto del centro del círculo, como en su entrenamiento.
+
+        Como control se armó también un Orbscan limpio, en el mismo formato. Cada píxel se asigna a su banda de color, la grilla, los anillos, los números y las marcas se rellenan con la banda vecina más cercana, y solo las zonas blancas de más de 0,3~mm (17~px) quedan como huecos sin dato. La \textbf{Figura \ref{fig:formato_comun}} muestra un queratocono de cada equipo antes y después.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=\linewidth]{img/tf/3_formato_comun.pdf}
+            \caption{Paquimetría de un queratocono Pentacam (a, b) y de uno Orbscan (c, d) en el formato común.}
+            \label{fig:formato_comun}
+        \end{figure}
+
+    \subsection{Validación con el modelo del PFI}
+
+        Se eligieron al azar, con semilla 42, 10 casos normales y 10 con queratocono del conjunto de prueba independiente de Kaggle. Cada caso se evaluó con sus cuatro mapas en tres versiones. La versión cruda es la imagen JPEG con el preprocesamiento del PFI. La versión sin rótulos lleva el mapa al formato común pero conserva la paleta Pentacam, y la convertida además cambia la paleta a la Orbscan. Comparar las dos últimas aísla el efecto del mapeo de colores. Como control, el modelo se evaluó también sobre los 20 ojos Orbscan de la Parte~2, originales y en el formato común limpio (\textbf{Tabla \ref{tab:validacion_pfi}} y fila superior de la \textbf{Figura \ref{fig:confusion}}). Los intervalos de confianza del 95\,\% del AUC se calcularon con 4.000 remuestreos \textit{bootstrap} de los 20 casos.
+
+        \begin{table}[H] \centering \setstretch{1.05}
+            \caption{Fusión del modelo del PFI sobre 20 casos de cada equipo (10 normales y 10 queratoconos).}
+            \label{tab:validacion_pfi}
+            \begin{tblr}{
+                width = \linewidth, cells = {valign = m, halign = c}, colspec = {X[2]X[0.5]X[0.5]X[0.5]X[0.5]X[1.6]}, rowsep = 1 pt, hlines, vlines,
+                row{1} = {bg = gray!15, font = \bfseries}, column{1} = {halign = l}}
+                Entrada & VP & FN & VN & FP & AUC [IC 95\,\%] ↑ \\
+                Orbscan original & 9 & 1 & 10 & 0 & 1,00 [1,00; 1,00] \\
+                Orbscan limpio & 4 & 6 & 10 & 0 & 0,77 [0,52; 0,96] \\
+                Pentacam crudo & 6 & 4 & 3 & 7 & 0,45 [0,18; 0,73] \\
+                Pentacam sin rótulos & 7 & 3 & 4 & 6 & 0,59 [0,31; 0,85] \\
+                Pentacam convertido & 1 & 9 & 10 & 0 & 0,29 [0,05; 0,57] \\
+            \end{tblr}
+        \end{table}
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=0.8\linewidth]{img/tf/3_confusion.pdf}
+            \caption{Matrices de confusión de la fusión en los 20 casos Pentacam, con el modelo del PFI (a--c) y con la última capa reentrenada (d--f).}
+            \label{fig:confusion}
+        \end{figure}
+
+        El modelo del PFI no distingue los queratoconos Pentacam en ninguna versión. En crudo y sin rótulos marca como queratocono a 13 de los 20 casos sin distinguir las clases, y con la paleta Orbscan clasifica a casi todos como normales (AUC de 0,29, por debajo del azar). El control explica por qué. Sobre sus propios ojos Orbscan el modelo acierta 19 de 20, pero cuando esos mismos ojos pasan al formato limpio detecta solo 4 de 10 queratoconos y su AUC cae a 0,77. Sacar solo lo que está fuera del círculo no lo afectaba (AUC de 0,99 en la Parte~2), así que lo que el modelo usa son las marcas de adentro del mapa: la grilla, los anillos, los recuadros con números y la letra K. El Pentacam convertido no tiene ninguna de esas marcas. Este modelo, entonces, no sirve para juzgar el mapeo, porque falla igual con un Orbscan al que solo se le sacaron las marcas.
+
+    \subsection{Experimento aparte: última capa reentrenada sobre el formato común}
+
+        Para juzgar el mapeo hace falta un modelo que haya aprendido de mapas sin marcas. Por eso se sumó un experimento chico, aparte de la evaluación sin reentrenar. Se reentrenó solo la última capa con la misma receta del PFI: la misma ResNet50 congelada, una regresión logística por mapa con regularización $C = 0{,}1$ y clases balanceadas, los mismos 225 ojos de entrenamiento, las mismas 5 particiones y un umbral $\tau = 0{,}484$ elegido en validación para detectar al menos el 95\,\% de los queratoconos. La única diferencia es que los mapas Orbscan entran en el formato común limpio. Después se evaluaron los mismos 20 casos Pentacam (\textbf{Tabla \ref{tab:validacion_reentrenada}} y fila inferior de la \textbf{Figura \ref{fig:confusion}}).
+
+        \begin{table}[H] \centering \setstretch{1.05}
+            \caption{Fusión de la última capa reentrenada sobre el formato común limpio.}
+            \label{tab:validacion_reentrenada}
+            \begin{tblr}{
+                width = \linewidth, cells = {valign = m, halign = c}, colspec = {X[2.2]X[0.5]X[0.5]X[0.5]X[0.5]X[0.5]X[1.6]}, rowsep = 1 pt, hlines, vlines,
+                row{1} = {bg = gray!15, font = \bfseries}, column{1} = {halign = l}}
+                Entrada & $n$ & VP & FN & VN & FP & AUC [IC 95\,\%] ↑ \\
+                Orbscan limpio, validación & 225 & 82 & 4 & 137 & 2 & 0,996 \\
+                Orbscan limpio, prueba & 59 & 20 & 3 & 36 & 0 & 1,00 \\
+                Pentacam crudo & 20 & 0 & 10 & 10 & 0 & 0,92 [0,76; 1,00] \\
+                Pentacam sin rótulos & 20 & 0 & 10 & 10 & 0 & 0,94 [0,80; 1,00] \\
+                Pentacam convertido & 20 & 0 & 10 & 10 & 0 & 0,62 [0,34; 0,86] \\
+            \end{tblr}
+        \end{table}
+
+        Con el formato limpio la última capa recupera el rendimiento del PFI sobre Orbscan (AUC de 1,00 en prueba), así que el formato común no pierde la información que separa las clases. Con el Pentacam pasan dos cosas. La primera es que el modelo ordena bien los casos, con un AUC de 0,92 a 0,94 en crudo y sin rótulos, pero les da a todos una probabilidad por debajo del umbral y los clasifica como normales. La segunda es que la conversión a la paleta Orbscan empeora ese orden, de 0,94 a 0,62. La \textbf{Tabla \ref{tab:auc_mapas}} muestra que la caída viene del axial, que queda invertido, y en menor medida de la paquimetría.
+
+        \begin{table}[H] \centering \setstretch{1.05}
+            \caption{AUC por mapa de la última capa reentrenada en los 20 casos Pentacam.}
+            \label{tab:auc_mapas}
+            \begin{tblr}{
+                width = 0.85\linewidth, cells = {valign = m, halign = c}, colspec = {X[1.6]X[1]X[1]X[1]}, rowsep = 1 pt, hlines, vlines,
+                row{1} = {bg = gray!15, font = \bfseries}, column{1} = {halign = l}}
+                Mapa & Crudo & Sin rótulos & Convertido \\
+                Elevación anterior & 0,82 & 0,75 & 0,94 \\
+                Axial & 0,84 & 0,88 & 0,21 \\
+                Paquimetría & 0,71 & 0,63 & 0,59 \\
+                Elevación posterior & 0,88 & 1,00 & 0,93 \\
+            \end{tblr}
+        \end{table}
+
+        Las elevaciones convertidas conservan el orden (AUC de 0,94 y 0,93) y la anterior incluso mejora respecto de la paleta Pentacam. El axial convertido, en cambio, da más probabilidad a los normales que a los queratoconos. La paquimetría, que es el único mapa con mapeo físico, no mejora con la conversión.
+
+    \subsection{Errores y puntos débiles}
+
+        La \textbf{Figura \ref{fig:gradcam_pentacam}} muestra el Grad-CAM de los dos modelos sobre el queratocono Test/KCN\_17 convertido, con un espesor mínimo impreso de 486~µm, que los dos clasifican como normal.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=\linewidth]{img/tf/3_gradcam_pentacam.pdf}
+            \caption{Grad-CAM y probabilidad de cada mapa del queratocono Test/KCN\_17 convertido, con el modelo del PFI (a--d) y la última capa reentrenada (e--h).}
+            \label{fig:gradcam_pentacam}
+        \end{figure}
+
+        Para entender por qué la última capa reentrenada ve normales a todos los casos Pentacam, se probaron sobre los 59 ojos Orbscan de prueba las dos diferencias de formato que dejó la Parte~1 (\textbf{Tabla \ref{tab:diagnostico}}). La primera es el área sin dato. En CornOrb los queratoconos tienen más huecos que los normales (en el axial, el 42\,\% del círculo contra el 33\,\%), mientras que el Pentacam completa todo el círculo, así que se rellenaron los huecos con el color vecino. La segunda es la resolución y la compresión. Cada mapa se llevó por el mismo camino que un Pentacam convertido: se redujo a 22,9~px/mm, se guardó en JPEG de calidad 75 con el color submuestreado, se volvió a etiquetar con la paleta y se amplió de nuevo a 54~px/mm.
+
+        \begin{table}[H] \centering \setstretch{1.05}
+            \caption{Efecto de cada diferencia entre equipos sobre la última capa reentrenada.}
+            \label{tab:diagnostico}
+            \begin{tblr}{
+                width = \linewidth, cells = {valign = m, halign = c}, colspec = {X[2.6]X[0.5]X[0.5]X[0.5]X[1]X[1]X[0.7]}, rowsep = 1 pt, hlines, vlines,
+                row{1} = {bg = gray!15, font = \bfseries}, column{1} = {halign = l}}
+                Entrada & $n$ & VP & FN & $p$ media normales & $p$ media QC & AUC ↑ \\
+                Orbscan limpio & 59 & 20 & 3 & 0,03 & 0,86 & 1,00 \\
+                Orbscan limpio con los huecos rellenos & 59 & 20 & 3 & 0,05 & 0,82 & 1,00 \\
+                Orbscan limpio con la resolución y el JPEG del Pentacam & 59 & 19 & 4 & 0,02 & 0,67 & 1,00 \\
+                Pentacam convertido & 20 & 0 & 10 & 0,03 & 0,07 & 0,62 \\
+            \end{tblr}
+        \end{table}
+
+        Ninguna de las dos diferencias explica la caída. Rellenar los huecos casi no cambia la probabilidad, y la resolución y el JPEG la bajan de 0,86 a 0,67 en los queratoconos, pero el modelo los sigue detectando. Lo que cambia es el contenido de los mapas convertidos. La \textbf{Tabla \ref{tab:bandas}} compara la posición media de la banda de color en los 3~mm centrales, donde suele estar el cono, para cada clase y equipo.
+
+        \begin{table}[H] \centering \setstretch{1.05}
+            \caption{Posición media de la banda Orbscan en los 3~mm centrales, por clase (284 ojos Orbscan y 20 casos Pentacam convertidos).}
+            \label{tab:bandas}
+            \begin{tblr}{
+                width = \linewidth, cells = {valign = m, halign = c}, colspec = {X[1.5]X[0.8]X[0.8]X[1]X[0.8]X[0.8]X[1]}, rowsep = 1 pt, hlines, vlines,
+                row{1-2} = {bg = gray!15, font = \bfseries}, column{1} = {halign = l}}
+                \SetCell[r=2]{c} Mapa & \SetCell[c=3]{c} Orbscan & & & \SetCell[c=3]{c} Pentacam convertido & & \\
+                & Normal & QC & QC $-$ normal & Normal & QC & QC $-$ normal \\
+                Elevación anterior & 15,7 & 9,4 & $-6{,}3$ & 18,0 & 17,4 & $-0{,}6$ \\
+                Axial & 14,5 & 4,5 & $-10{,}1$ & 9,6 & 7,7 & $-1{,}9$ \\
+                Paquimetría & 11,0 & 7,9 & $-3{,}1$ & 11,0 & 8,6 & $-2{,}4$ \\
+                Elevación posterior & 15,6 & 9,2 & $-6{,}4$ & 17,0 & 15,5 & $-1{,}5$ \\
+            \end{tblr}
+        \end{table}
+
+        En la paquimetría, que tiene mapeo físico, el centro de los normales cae en la misma banda en los dos equipos (unos 540~µm) y los queratoconos se separan casi lo mismo (3,1 bandas en Orbscan y 2,4 en Pentacam, unos 478 y 493~µm). En el axial y en las elevaciones, mapeados por \textit{pool}, los queratoconos Pentacam quedan casi en la banda de los normales, con una separación de 4 a 10 veces menor que en el Orbscan. Para el modelo, un queratocono Pentacam convertido tiene la elevación y la curvatura de un ojo normal Orbscan. El mapeo por \textit{pool} iguala los ojos normales, pero no lleva los valores altos del queratocono a las bandas en las que el Orbscan los dibuja. A eso se suma que cada equipo mide la elevación respecto de su propia esfera de referencia.
+
+        Los puntos débiles que deja la validación son los siguientes.
+
+        \begin{enumerate}[label=\textbf{\arabic*)}]
+            \item \textbf{Restos del Pentacam.} Las líneas que tienen un color de la paleta no se detectan como rótulo y pasan al mapa convertido como una banda más, como la línea de progresión del espesor que queda azul en la Figura~\ref{fig:formato_comun}~(b). Los dos modelos ponen calor sobre ese resto en la paquimetría (Figura~\ref{fig:gradcam_pentacam}~c,~g).
+            \item \textbf{Axial y elevaciones sin calibrar.} Es el punto más débil. El mapeo por \textit{pool} conserva el orden pero no el valor, y deja a los queratoconos Pentacam en las bandas de los normales Orbscan. Las elevaciones dependen además de la esfera de referencia de cada equipo. En el axial convertido el orden de los casos incluso se invierte (AUC de 0,21), posiblemente porque Kaggle mezcla pantallas del Pentacam con escalas distintas en ese mapa y el mapeo usa una sola.
+            \item \textbf{Resolución y compresión.} El Pentacam tiene 2,4 veces menos píxeles por milímetro y viene en JPEG. Al llevarlo a 54~px/mm los bordes entre bandas quedan escalonados y con colores mezclados, y eso solo baja la probabilidad de los queratoconos de 0,86 a 0,67.
+            \item \textbf{Calibración del umbral.} Aun cuando el orden se conserva, las probabilidades del Pentacam quedan por debajo del umbral calibrado con Orbscan. Elegir un umbral propio para el Pentacam necesita más casos que estos 20.
+            \item \textbf{Tamaño de la muestra.} Con 20 casos los intervalos del AUC tienen un ancho de 0,24 a 0,52, así que las diferencias entre versiones de la misma tabla no son concluyentes.
+        \end{enumerate}

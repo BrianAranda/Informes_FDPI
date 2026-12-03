@@ -1,0 +1,169 @@
+% LTeX: enabled=false
+
+% ---------------------------------------------------------------
+% Estilo (plantilla de las presentaciones de IdS2 y PDS)
+% ---------------------------------------------------------------
+\usefonttheme{serif}
+\definecolor{azul}{HTML}{2C6AA0}
+\definecolor{verde}{HTML}{3E8E5E}
+\definecolor{gris}{HTML}{F1F1F1}
+\definecolor{rojo}{HTML}{B03A2E}
+\definecolor{azulverde}{HTML}{2d9273}
+\definecolor{azulunam}{HTML}{336699}  % azul del logo de la UNaM, para la carátula
+
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamercolor{title}{fg=azul}
+\setbeamercolor{structure}{fg=azul}
+\setbeamercolor{alerted text}{fg=azul}
+\setbeamerfont{alerted text}{series=\bfseries}
+\setbeamercolor{block title}{bg=azul, fg=white}
+\setbeamercolor{block body}{bg=gris}
+\setbeamerfont{frametitle}{series=\bfseries, size=\Large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\color{azul}\textbullet}
+\setbeamertemplate{blocks}[default]
+
+\setlength{\leftmargini}{1.2em}   % listas de primer nivel
+\setlength{\leftmarginii}{1.2em}  % listas anidadas
+
+% Pie de página: autores, título corto y número de diapositiva.
+% Tres cajas que suman exactamente el ancho de la hoja (0.35 + 0.40 + 0.25).
+% Cada línea termina en % para que los saltos de línea no agreguen espacios.
+\setbeamercolor{footline}{fg=gray}
+\setbeamerfont{footline}{size=\scriptsize}
+\setbeamertemplate{footline}{%
+    \leavevmode%
+    \hbox{%
+        \begin{beamercolorbox}[wd=0.35\paperwidth, ht=3ex, dp=1.2ex, left]{footline}%
+            \hspace*{1em}Aranda - Dutra - Klopsztein - Wlodeck%
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[wd=0.40\paperwidth, ht=3ex, dp=1.2ex, center]{footline}%
+            Trabajo final - FPDI [IC-527]%
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[wd=0.25\paperwidth, ht=3ex, dp=1.2ex, right]{footline}%
+            \insertframenumber\,/\,\inserttotalframenumber\hspace*{1em}%
+        \end{beamercolorbox}%
+    }%
+    \vskip0pt%
+}
+
+% Título de cada diapositiva con una línea debajo
+% Cada diapositiva pertenece a un tema del índice. \tema{07}{Fases y resultados}
+% fija el número que se dibuja en la pelota de todas las diapositivas que siguen.
+% El título de la diapositiva es el tema (igual que en el índice) y el subtítulo,
+% si lo hay, es lo propio de esa diapositiva:
+%   \begin{frame}{Fases y resultados}{Fase 1: revisión de los datos}
+\newcommand{\tema}[1]{\gdef\numtema{#1}}
+\tema{}
+
+% Pelota azul con el número del tema
+\newcommand{\pelota}[2][0.66cm]{%
+    \tikz[baseline=(n.base)]\node[circle, fill=azul, text=white, font=\small\bfseries,
+        inner sep=0pt, minimum size=#1] (n) {#2};}
+
+% Estilo A del prototipo: pelota a la izquierda, tema y subtítulo en gris en la misma línea
+\makeatletter
+\setbeamertemplate{frametitle}{%
+    \vspace{0.3em}%
+    \ifx\numtema\@empty\else\pelota{\numtema}\hspace{0.35em}\fi
+    \insertframetitle
+    \ifx\insertframesubtitle\@empty\else
+        {\color{gray}\normalsize\mdseries\enspace|\enspace\insertframesubtitle}%
+    \fi
+    % Etiqueta de estado (si la diapositiva la tiene) en la misma línea, a la derecha.
+    % Beamer arma el título después del cuerpo, así que \estado ya la dejó guardada
+    \ifx\estadoactual\@empty\else\hfill\estadoactual\global\let\estadoactual\@empty\fi\par
+    \vspace{0.2em}{\color{azul}\hrule height 0.6pt}}
+\makeatother
+
+% ---------------------------------------------------------------
+% Macros propias
+% ---------------------------------------------------------------
+
+% Idea clave: caja recta, fondo gris y borde azul
+\newcommand{\idea}[1]{%
+    \begin{center}
+        \setlength{\fboxsep}{5pt}%
+        \fcolorbox{azul}{gris}{\parbox{0.9\linewidth}{\centering #1}}
+    \end{center}}
+
+% Marca de contenido pendiente (no debe quedar ninguna en la versión final)
+\newcommand{\pendiente}[1]{%
+    \fcolorbox{rojo}{rojo!5}{\parbox{0.9\linewidth}{\centering\small\color{rojo}%
+    \textbf{PENDIENTE}\\ #1}}}
+
+% Estado de un resultado: alcanzado, en proceso o pendiente.
+% #1 = color, #2 = estado, #3 = objetivos que cubre. No se dibuja acá: se guarda
+% y la plantilla del título la escribe a la derecha, sobre su misma línea base.
+\newcommand{\estadoactual}{}
+\newcommand{\estado}[3]{%
+    \gdef\estadoactual{{\small\mdseries\textcolor{gray}{#3}\enspace
+        \fcolorbox{#1}{#1!10}{\textcolor{#1}{\textbf{#2}}}}}}
+\newcommand{\alcanzado}[1]{\estado{verde}{Alcanzado}{#1}}
+\newcommand{\enproceso}[1]{\estado{azul}{En proceso}{#1}}
+\newcommand{\porhacer}[1]{\estado{gray}{Por empezar}{#1}}
+
+% Renglón del índice: número en azul y tema
+\newcommand{\temaindice}[2]{%
+    {\color{azul}\bfseries #1.}\enspace #2\par\vspace{0.32cm}}
+
+% Etiqueta de estado dentro de una tabla
+\newcommand{\etiq}[2]{\fcolorbox{#1}{#1!10}{\textcolor{#1}{\textbf{#2}}}}
+
+% Formato común de las tablas: encabezado azul y líneas horizontales grises
+\NewTblrEnviron{tabla}
+\SetTblrOuter[tabla]{halign=c}
+\SetTblrInner[tabla]{row{1} = {bg=azul, fg=white, font=\bfseries},
+                     hlines = {gray!50}, rowsep = 2pt}
+
+% Sección: solo ordena el archivo, sin diapositiva separadora,
+% para no gastar páginas (límite de 20 páginas y 20 minutos)
+\newcommand{\seccion}[1]{\section{#1}}
+
+% Estilos de los diagramas TikZ
+\input{config/tikz}
+
+% Caja de una línea de trabajo (Próximos pasos): pelota con número, título y
+% una lista sobre fondo gris. #1 ancho, #2 número, #3 título, #4 ítems
+\newcommand{\linea}[4]{%
+    \begin{minipage}[t]{#1}
+        \pelota[0.5cm]{\scriptsize #2}\enspace{\small\bfseries #3}\par\vspace{0.1cm}
+        \setlength{\fboxsep}{5pt}%
+        \colorbox{gris}{\parbox[t][2.05cm][t]{\dimexpr\linewidth-10pt}{\footnotesize
+            \begin{itemize}\setlength{\itemsep}{1pt}#4\end{itemize}}}
+    \end{minipage}}
+
+% ---------------------------------------------------------------
+% Macros del TF de FPDI
+% ---------------------------------------------------------------
+
+% Matriz de confusión de 10 + 10 casos: #1 VN, #2 FP, #3 FN, #4 VP, #5 etiqueta debajo.
+% Filas = clase real (N arriba, QC abajo), columnas = clase predicha.
+% Aciertos (diagonal) en azul y errores en rojo; la intensidad es proporcional
+% a la cantidad (10 o más = color pleno)
+\newcommand{\celdaconf}[4]{% #1 x, #2 y, #3 cantidad, #4 color
+    \pgfmathtruncatemacro{\tono}{min(100, 10*#3)}%
+    \fill[#4!\tono!white] (#1, #2) rectangle ++(1, 1);
+    \ifnum\tono>60 \node[white, font=\small\bfseries] at (#1+0.5, #2+0.5) {#3};%
+    \else \node[font=\small\bfseries] at (#1+0.5, #2+0.5) {#3};\fi}
+\newcommand{\matrizconf}[5]{%
+    \begin{tikzpicture}[x=0.78cm, y=0.78cm, baseline=(base)]
+        \celdaconf{0}{1}{#1}{azul}\celdaconf{1}{1}{#2}{rojo}%
+        \celdaconf{0}{0}{#3}{rojo}\celdaconf{1}{0}{#4}{azul}
+        \draw[gray!60] (0, 0) rectangle (2, 2) (1, 0) -- (1, 2) (0, 1) -- (2, 1);
+        \node[font=\scriptsize, anchor=east] at (0, 1.5) {N};
+        \node[font=\scriptsize, anchor=east] at (0, 0.5) {QC};
+        \node[font=\scriptsize] at (0.5, -0.22) {N};
+        \node[font=\scriptsize] at (1.5, -0.22) {QC};
+        \node[font=\footnotesize, align=center, anchor=north] (base) at (1, -0.42) {#5};
+    \end{tikzpicture}}
+
+% Veredicto de una hipótesis: #1 color, #2 texto
+\newcommand{\veredicto}[2]{\fcolorbox{#1}{#1!10}{\textcolor{#1}{\textbf{#2}}}}
+
+% Etiqueta roja "PROTOTIPO" arriba a la derecha, solo para las variantes
+\newcommand{\variante}[1]{%
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=north east, fill=rojo, text=white, font=\tiny\bfseries, inner sep=2.5pt]
+            at ([xshift=-2pt, yshift=-2pt]current page.north east) {PROTOTIPO · #1};
+    \end{tikzpicture}\ignorespaces}

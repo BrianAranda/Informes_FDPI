@@ -1,0 +1,27 @@
+% LTeX: enabled=false
+
+% Idioma y codificación
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-nodecimaldot, es-noshorthands, es-tabla]{babel}
+
+% Tipografía
+\usepackage{times}
+
+% Matemáticas
+\usepackage{amsmath, amssymb}
+
+% Tablas
+\usepackage{tabularray}
+
+% Diagramas
+\usepackage{tikz}
+\usetikzlibrary{positioning, fit, backgrounds, calc, arrows.meta, babel,
+                decorations.pathreplacing}
+
+% Las diapositivas de respaldo no suman al total del pie
+\usepackage{appendixnumberbeamer}
+
+% Las figuras se toman del informe y del prototipo, sin copiarlas.
+% Las rutas son relativas a 02_presentacion, desde donde se compila
+\graphicspath{{img/}{../01_informe_explicativo/img/tf/}{../docs/figuras/}}

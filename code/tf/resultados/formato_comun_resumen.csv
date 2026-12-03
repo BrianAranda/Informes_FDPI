@@ -1,0 +1,6 @@
+conjunto,n,VP,FN,VN,FP,sens,esp,auc
+Orbscan validación (OOF),225,82,4,137,2,0.9534883720930233,0.9856115107913669,0.9957336456416263
+Orbscan prueba,59,20,3,36,0,0.8695652173913043,1.0,1.0
+Pentacam crudo,20,0,10,10,0,0.0,1.0,0.92
+Pentacam sin_rotulos,20,0,10,10,0,0.0,1.0,0.9400000000000001
+Pentacam convertido,20,0,10,10,0,0.0,1.0,0.62

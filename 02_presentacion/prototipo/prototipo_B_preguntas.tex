@@ -1,0 +1,404 @@
+% LTeX: enabled=false
+% =====================================================================
+% PROTOTIPO DESCARTABLE - no forma parte de la presentación.
+% Variante B: afirmación y evidencia, guiada por las preguntas del plan.
+% Cada tema del índice es una pregunta. Cada diapositiva abre con una
+% afirmación que la responde, muestra una figura grande y deja las cifras
+% clave en recuadros. Poco texto corrido.
+% Compilar desde 02_presentacion:
+%   pdflatex -output-directory=prototipo/build prototipo/prototipo_B_preguntas.tex  (dos veces)
+% =====================================================================
+\documentclass[aspectratio=169, 11pt]{beamer}
+\input{config/packages}
+\input{config/formato}
+\input{config/datos}
+
+% Afirmación que responde la pregunta de la diapositiva
+\newcommand{\afirmacion}[1]{{\large\bfseries #1\par}\vspace{0.2cm}}
+% Fuente o detalle de la evidencia, en gris al pie
+\newcommand{\evidencia}[1]{\par\vspace{0.12cm}{\scriptsize\color{gray}#1\par}}
+% Cifra clave en un recuadro gris: [ancho] cifra, qué es
+\newcommand{\dato}[3][3.6cm]{%
+    \colorbox{gris}{\parbox[c][1.05cm][c]{#1}{\centering
+        {\Large\bfseries\color{azul}#2}\par\vspace{1pt}{\scriptsize #3\par}}}}
+% Barra de una clase en el gráfico de bandas: y, normal, QC, color
+\newcommand{\pesa}[4]{%
+    \draw[#4, line width=2.4pt] (#3, #1) -- (#2, #1);
+    \fill[rojo] (#3, #1) circle (3.4pt);
+    \filldraw[fill=white, draw=#4, very thick] (#2, #1) circle (3.4pt);}
+
+\begin{document}
+
+\input{partes/00-portada}
+
+% ---------------------------------------------------------------------
+% Índice: cada tema es una pregunta
+% ---------------------------------------------------------------------
+\begin{frame}{Contenidos}
+    \variante{B - preguntas}
+    \vspace{0.2cm}
+    \begin{columns}[T, totalwidth=0.96\textwidth]
+        \hspace*{0.06\textwidth}
+        \begin{column}{0.44\textwidth}
+            \temaindice{01}{El problema y las hipótesis}
+            \temaindice{02}{¿Qué se pierde al adquirir?}
+            \temaindice{03}{¿Los rótulos sesgan al modelo?}
+            \temaindice{04}{¿Cómo se sacan los rótulos?}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \temaindice{05}{¿Se puede convertir la paleta?}
+            \temaindice{06}{¿Lo confirma el modelo?}
+            \temaindice{07}{Respuestas y próximos pasos}
+            \temaindice{08}{Temas de la materia}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\tema{01}
+% ---------------------------------------------------------------------
+\begin{frame}{El problema y las hipótesis}
+    \variante{B - preguntas}
+    \afirmacion{El mismo espesor se ve distinto en cada equipo, y el modelo del PFI solo conoce el Orbscan.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.64\textwidth}
+            \centering
+            \includegraphics[height=4.3cm]{orbscan_original.png}\hspace{0.2cm}%
+            \includegraphics[height=4.3cm]{pentacam_original.png}\par
+            {\scriptsize\color{gray}Paquimetría de un ojo izquierdo: Orbscan 3 (CornOrb) y Pentacam (Kaggle)\par}
+        \end{column}
+        \begin{column}{0.34\textwidth}
+            \centering
+            \dato[4.2cm]{54 contra 23}{px/mm aproximados, Orbscan contra Pentacam}\par\vspace{0.12cm}
+            \dato[4.2cm]{PNG contra JPEG}{sin pérdida contra calidad 75}\par\vspace{0.12cm}
+            \dato[4.2cm]{1.407 contra 573}{ojos y casos públicos}
+        \end{column}
+    \end{columns}
+    \evidencia{En los centros de Misiones el equipo más común es el Pentacam. CornOrb es el único conjunto público con etiquetas y datos clínicos.}
+\end{frame}
+
+\begin{frame}{El problema y las hipótesis}
+    \variante{B - preguntas}
+    \afirmacion{El trabajo pone a prueba dos hipótesis con el modelo del PFI, sin reentrenarlo.}
+    \vspace{0.1cm}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \begin{column}{0.48\textwidth}
+            \setlength{\fboxsep}{7pt}
+            \fcolorbox{azul}{gris}{\parbox[t][3.3cm][t]{\dimexpr\linewidth-15pt}{
+                {\Large\bfseries\color{azul}H1}\enspace{\bfseries Los rótulos sesgan}\par\vspace{0.15cm}
+                \small Los rótulos OD/OS, N/T y los grados del borde influyen en la predicción del modelo.\par\vspace{0.15cm}
+                \footnotesize\color{gray}Prueba: lateralidad en 973 imágenes, Grad-CAM y oclusión en 20 ojos Orbscan de prueba.}}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \setlength{\fboxsep}{7pt}
+            \fcolorbox{azul}{gris}{\parbox[t][3.3cm][t]{\dimexpr\linewidth-15pt}{
+                {\Large\bfseries\color{azul}H2}\enspace{\bfseries La paleta se puede convertir}\par\vspace{0.15cm}
+                \small Un Pentacam llevado a la escala Orbscan, conservando el valor medido, se clasifica como un Orbscan.\par\vspace{0.15cm}
+                \footnotesize\color{gray}Prueba: 20 casos Pentacam (10 normales y 10 queratoconos) crudos, sin rótulos y convertidos.}}
+        \end{column}
+    \end{columns}
+    \evidencia{Modelo del PFI: ResNet50 congelada con una capa lineal por mapa, 5 particiones y fusión de los 4 mapas con $\tau = 0{,}641$. En su prueba detectó 21 de 23 queratoconos sin falsos positivos.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\tema{02}
+% ---------------------------------------------------------------------
+\begin{frame}{¿Qué se pierde al adquirir?}
+    \variante{B - preguntas}
+    \afirmacion{El valor medido llega al archivo como una banda de color: unos 5 bits de 24.}
+    \centering
+    \includegraphics[width=0.8\textwidth]{1d_bits.png}
+    \evidencia{(a) Colores únicos por imagen: mediana de 6.382 en el Orbscan y 26.824 en Kaggle, casi todos bordes entre bandas o ruido JPEG. (b) Las paletas tienen de 24 a 40 colores, es decir, de 4,6 a 5,3 bits efectivos.}
+\end{frame}
+
+\begin{frame}{¿Qué se pierde al adquirir?}
+    \variante{B - preguntas}
+    \afirmacion{Kaggle tiene 6 veces menos píxeles útiles y además está comprimido en JPEG.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.58\textwidth}
+            \includegraphics[width=\linewidth]{1c_resolucion.png}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \includegraphics[width=\linewidth]{1f_jpeg.png}
+        \end{column}
+    \end{columns}
+    \evidencia{Orbscan: 53,8 a 56,0 px/mm y de 183.794 a 199.504 píxeles en el círculo de 9~mm. Pentacam: 21,8 a 23,9 px/mm y de 30.251 a 36.225. Recomprimir un Orbscan en JPEG de calidad 75 cambia de banda el 7,4\,\% de los píxeles.}
+\end{frame}
+
+\begin{frame}{¿Qué se pierde al adquirir?}
+    \variante{B - preguntas}
+    \afirmacion{En gris, valores distintos quedan iguales, y el Orbscan deja huecos que el Pentacam completa.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.53\textwidth}
+            \includegraphics[width=\linewidth]{1e_luminancia.png}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \includegraphics[width=\linewidth]{1g_sin_dato.png}
+        \end{column}
+    \end{columns}
+    \evidencia{La luminancia de las paletas sube y baja: 2 pares de colores Orbscan y 8 Pentacam, separados por más de un tercio de la paleta, caen en el mismo gris. Sin dato en el Orbscan: axial 36,2\,\%, paquimetría 8,8\,\%, posterior 8,7\,\% y anterior 2,7\,\%.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\tema{03}
+% ---------------------------------------------------------------------
+\begin{frame}{¿Los rótulos sesgan al modelo?}
+    \variante{B - preguntas}
+    \afirmacion{Con los rótulos, una regresión simple adivina qué ojo es con AUC de 0,98 a 1,00.}
+    \centering\footnotesize
+    \begin{tabla}{colspec = {Q[l, 3.8cm] Q[c, 1.9cm] Q[c, 2.3cm] Q[c, 1.9cm] Q[c, 1.9cm]}, rowsep = 1.5pt}
+        AUC del ojo & Solo espejado & Sin grados, OD/OS ni N/T & Recorte a 9~mm & Sin ningún texto \\
+        Orbscan, paquimetría & \SetCell{bg=rojo!69!white}0,99 & \SetCell{bg=rojo!70!white}1,00 & \SetCell{bg=rojo!67!white}0,98 & \SetCell{bg=rojo!24!white}0,67 \\
+        Orbscan, elevación anterior & \SetCell{bg=rojo!67!white}0,98 & \SetCell{bg=rojo!70!white}1,00 & \SetCell{bg=rojo!3!white}0,52 & 0,48 \\
+        Pentacam, paquimetría & \SetCell{bg=rojo!70!white}1,00 & \SetCell{bg=rojo!34!white}0,74 & \SetCell{bg=rojo!34!white}0,74 & \SetCell{bg=rojo!32!white}0,73 \\
+        Pentacam, elevación anterior & \SetCell{bg=rojo!70!white}1,00 & \SetCell{bg=rojo!64!white}0,96 & \SetCell{bg=rojo!64!white}0,96 & \SetCell{bg=rojo!38!white}0,77 \\
+    \end{tabla}
+    \idea{Sacar los rótulos del borde no alcanza: los números y letras de adentro también quedan invertidos al espejar.}
+    \evidencia{Ojos izquierdos espejados, imagen en gris de $32 \times 32$~px, 400 ojos CornOrb y 573 casos Kaggle, 5 particiones. Un AUC de 0,5 es el azar; cuanto más rojo, más se delata el ojo.}
+\end{frame}
+
+\begin{frame}{¿Los rótulos sesgan al modelo?}
+    \variante{B - preguntas}
+    \afirmacion{Los grados del borde mueven la paquimetría del modelo, pero no la fusión.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.6\textwidth}
+            \centering\includegraphics[height=5.1cm]{2_gradcam_orbscan.pdf}
+        \end{column}
+        \begin{column}{0.38\textwidth}
+            \centering
+            \dato[4.4cm]{7 de 20}{ojos con el máximo de calor de la paquimetría fuera de 9~mm}\par\vspace{0.12cm}
+            \dato[4.4cm]{4 de 20}{predicciones de paquimetría que cambian al borrar los grados}\par\vspace{0.12cm}
+            \dato[4.4cm]{0 de 20}{cambios en la fusión de los 4 mapas}
+        \end{column}
+    \end{columns}
+    \evidencia{Grad-CAM sobre 20 ojos de prueba del PFI (10 normales y 10 queratoconos). El queratocono 9KKWQ\_OS pasa de $p = 0{,}28$ a $0{,}87$ al borrar los grados.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\tema{04}
+% ---------------------------------------------------------------------
+\begin{frame}{¿Cómo se sacan los rótulos?}
+    \variante{B - preguntas}
+    \afirmacion{Los rótulos del borde se detectan solos y se borran poniendo en blanco lo que queda fuera del círculo de 9~mm.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.62\textwidth}
+            \centering\includegraphics[width=0.92\linewidth]{2_deteccion.pdf}
+        \end{column}
+        \begin{column}{0.36\textwidth}
+            \centering
+            \dato[4.2cm]{100\,\%}{de N/T, OD/OS y lupa detectados en 800 imágenes*}\par\vspace{0.12cm}
+            \dato[4.2cm]{0 píxeles}{de rótulo después de borrar}\par\vspace{0.12cm}
+            \dato[4.2cm]{4,6\,\% y 0,7\,\%}{del dato perdido, Orbscan y Pentacam}
+        \end{column}
+    \end{columns}
+    \evidencia{Círculo ubicado en cada imagen, texto con $L^* < 60$ y croma $< 18$ y componentes conexas clasificadas por posición. *Salvo el Sag\_A: OD/OS 67\,\% y N/T 85\,\%.}
+\end{frame}
+
+\begin{frame}{¿Cómo se sacan los rótulos?}
+    \variante{B - preguntas}
+    \afirmacion{La propuesta no espeja: espejar invierte el texto de adentro del mapa.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.58\textwidth}
+            \centering\includegraphics[height=5.3cm]{2_limpieza_espejado.png}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \small
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item (a) y (d): un ojo izquierdo tal como sale del equipo.
+                \item (b) y (e): sin rótulos y espejado, como lo necesita el modelo del PFI.
+                \item (f): los números del Pentacam quedan al revés y delatan el ojo.
+                \item (c): formato común propuesto, recortado a 9~mm y sin espejar.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \evidencia{El espejado se aplica solo para inferir con el modelo del PFI, que se entrenó así.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\tema{05}
+% ---------------------------------------------------------------------
+\begin{frame}{¿Se puede convertir la paleta?}
+    \variante{B - preguntas}
+    \afirmacion{Kaggle mezcla dos escalas de color en la paquimetría.}
+    \centering
+    \includegraphics[width=0.96\textwidth]{0_escalas_pentacam.png}
+    \evidencia{Escala A en 318 imágenes y escala B en 48. La B es el 27\,\% del \textit{Test} y el 7\,\% del \textit{Train}. Los números impresos se leyeron por plantillas: 2.153 números de 545 imágenes.}
+\end{frame}
+
+\begin{frame}{¿Se puede convertir la paleta?}
+    \variante{B - preguntas}
+    \afirmacion{Cada color Pentacam se lleva a µm, y de µm a la banda Orbscan del mismo espesor.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.46\textwidth}
+            \centering\includegraphics[height=4.9cm]{3_vinculos_paquimetria.png}
+        \end{column}
+        \begin{column}{0.52\textwidth}
+            \centering\footnotesize
+            \begin{tabla}{colspec = {Q[l, 1.1cm] Q[c, 2.5cm] Q[c, 2.6cm]}, rowsep = 2pt, colsep = 3pt}
+                Escala & Pentacam (origen) & Orbscan (destino) \\
+                A & 460 a 728~µm & bandas de 441 a 700~µm \\
+                B & 478 a 876~µm & bandas de 459 a 784~µm \\
+            \end{tabla}\par\vspace{0.25cm}
+            \dato[3.3cm]{$\rho = 0{,}98$}{Orbscan contra CSV, 16 bandas}\hspace{0.1cm}%
+            \dato[3.3cm]{3,5 y 4,8~µm}{residuo, escalas A y B}
+        \end{column}
+    \end{columns}
+    \evidencia{Orbscan calibrado con el CSV de CornOrb (322 a 616~µm, paso de 21~µm, extrapolado hasta 784~µm). Pentacam calibrado con sus números impresos.}
+\end{frame}
+
+\begin{frame}{¿Se puede convertir la paleta?}
+    \variante{B - preguntas}
+    \afirmacion{La paquimetría convertida se aparta 15,5~µm del número que imprime el Pentacam.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.42\textwidth}
+            \centering\includegraphics[height=5cm]{3_validacion.png}
+        \end{column}
+        \begin{column}{0.56\textwidth}
+            \centering
+            \dato[3.5cm]{15,5~µm}{error medio, $n = 234$}\hspace{0.1cm}%
+            \dato[3.5cm]{34,7~µm}{percentil 90}\par\vspace{0.15cm}
+            \dato[3.5cm]{6~µm}{error de cuantizar en bandas}\hspace{0.1cm}%
+            \dato[3.5cm]{20,1 y 16,1~µm}{en el mínimo, escalas A y B}
+        \end{column}
+    \end{columns}
+    \evidencia{Imágenes de prueba de la escala A. El color del Pentacam solo ya se aparta 14,3~µm del número impreso.}
+\end{frame}
+
+\begin{frame}{¿Se puede convertir la paleta?}
+    \variante{B - preguntas}
+    \afirmacion{El axial y las elevaciones no tienen números calibrables y solo se igualan por \textit{pool}.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.62\textwidth}
+            \includegraphics[width=\linewidth]{3_comparacion_formato_comun.png}
+        \end{column}
+        \begin{column}{0.36\textwidth}
+            \centering
+            \dato[4.2cm]{10\,\%}{de los colores de paquimetría igual que el mapeo físico}\par\vspace{0.12cm}
+            \dato[4.2cm]{32\,\%}{a una banda o menos}\par\vspace{0.12cm}
+            \dato[4.2cm]{41~µm}{de desvío medio}
+        \end{column}
+    \end{columns}
+    \evidencia{El mapeo por \textit{pool} iguala por cuantiles los histogramas de los ojos normales de los dos equipos. Se comparó con el físico en la paquimetría, el único mapa donde se pueden comparar.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\tema{06}
+% ---------------------------------------------------------------------
+\begin{frame}{¿Lo confirma el modelo?}
+    \variante{B - preguntas}
+    \afirmacion{No se puede juzgar el mapeo con el modelo del PFI: falla incluso con un Orbscan sin marcas.}
+    \vspace{0.1cm}
+    \centering
+    \matrizconf{10}{0}{1}{9}{Orbscan\\original\\AUC 1,00}\hspace{0.35cm}%
+    \matrizconf{10}{0}{6}{4}{Orbscan\\limpio\\AUC 0,77}\hspace{0.8cm}%
+    \matrizconf{3}{7}{4}{6}{Pentacam\\crudo\\AUC 0,45}\hspace{0.35cm}%
+    \matrizconf{4}{6}{3}{7}{Pentacam\\sin rótulos\\AUC 0,59}\hspace{0.35cm}%
+    \matrizconf{10}{0}{9}{1}{Pentacam\\convertido\\AUC 0,29}\par
+    \evidencia{Filas: clase real. Columnas: clase predicha. Aciertos en azul y errores en rojo, 20 casos por matriz y $\tau = 0{,}641$. El modelo se apoya en la grilla, los anillos y los números del Orbscan.}
+\end{frame}
+
+\begin{frame}{¿Lo confirma el modelo?}
+    \variante{B - preguntas}
+    \afirmacion{Reentrenada sobre el formato limpio, la última capa detecta el Orbscan, pero ve normales a los 20 Pentacam.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.62\textwidth}
+            \centering
+            \matrizconf{36}{0}{3}{20}{Orbscan prueba\\($n = 59$)\\AUC 1,00}\hspace{0.12cm}%
+            \matrizconf{10}{0}{10}{0}{Pentacam\\crudo\\AUC 0,92}\hspace{0.12cm}%
+            \matrizconf{10}{0}{10}{0}{Pentacam\\convertido\\AUC 0,62}
+        \end{column}
+        \begin{column}{0.36\textwidth}
+            \centering\footnotesize
+            \begin{tabla}{colspec = {Q[l, 1.55cm] Q[c, 0.9cm] Q[c, 1.6cm]}, rowsep = 1pt, colsep = 3pt}
+                AUC Pentacam & Crudo & Convertido \\
+                Anterior & 0,82 & 0,94 \\
+                Axial & 0,84 & \SetCell{bg=rojo!20!white}0,21 \\
+                Paquimetría & 0,71 & 0,59 \\
+                Posterior & 0,88 & 0,93 \\
+            \end{tabla}
+        \end{column}
+    \end{columns}
+    \evidencia{Experimento aparte: regresión logística sobre la ResNet50 congelada, entrenada con los Orbscan del PFI en el formato común limpio, $\tau = 0{,}484$. El orden se conserva en las elevaciones, pero el axial convertido se invierte.}
+\end{frame}
+
+\begin{frame}{¿Lo confirma el modelo?}
+    \variante{B - preguntas}
+    \afirmacion{Convertido por \textit{pool}, un queratocono Pentacam queda en las bandas de un ojo normal.}
+    \centering
+    \begin{tikzpicture}[x=0.44cm, y=0.44cm]
+        % eje
+        \draw[gray] (0, 0) -- (20, 0);
+        \foreach \t in {0, 5, 10, 15, 20} {\draw[gray] (\t, 0) -- (\t, -0.12); \node[font=\scriptsize, gray, below] at (\t, -0.1) {\t};}
+        \node[font=\scriptsize, gray] at (10, -1.45) {posición media de la banda en los 3~mm centrales};
+        % mapas: Orbscan arriba (gris) y Pentacam convertido abajo (azul)
+        \foreach \y/\m in {6.6/Elevación anterior, 4.9/Axial, 3.2/Paquimetría, 1.5/Elevación posterior}
+            {\node[anchor=east, font=\footnotesize] at (-0.3, \y) {\m};}
+        \pesa{6.9}{15.7}{9.4}{gray}   \pesa{6.3}{18.0}{17.4}{azul}
+        \pesa{5.2}{14.5}{4.5}{gray}   \pesa{4.6}{9.6}{7.7}{azul}
+        \pesa{3.5}{11.0}{7.9}{gray}   \pesa{2.9}{11.0}{8.6}{azul}
+        \pesa{1.8}{15.6}{9.2}{gray}   \pesa{1.2}{17.0}{15.5}{azul}
+        % diferencias
+        \foreach \y/\d/\c in {6.9/$-6{,}3$/gray, 6.3/$-0{,}6$/azul, 5.2/$-10{,}1$/gray, 4.6/$-1{,}9$/azul,
+                              3.5/$-3{,}1$/gray, 2.9/$-2{,}4$/azul, 1.8/$-6{,}4$/gray, 1.2/$-1{,}5$/azul}
+            {\node[anchor=west, font=\scriptsize, text=\c] at (20.4, \y) {\d};}
+        % leyenda, arriba y en una línea
+        \node[anchor=west, font=\scriptsize] at (0, 7.75) {\textcolor{gray}{\rule[0.5ex]{0.5cm}{2pt}} Orbscan};
+        \node[anchor=west, font=\scriptsize] at (4.6, 7.75) {\textcolor{azul}{\rule[0.5ex]{0.5cm}{2pt}} Pentacam convertido};
+        \filldraw[fill=white, draw=black, thick] (12.9, 7.75) circle (3.2pt);
+        \node[anchor=west, font=\scriptsize] at (13.1, 7.75) {normal};
+        \fill[rojo] (16.2, 7.75) circle (3.2pt);
+        \node[anchor=west, font=\scriptsize] at (16.4, 7.75) {queratocono};
+        \node[anchor=west, font=\scriptsize\bfseries] at (20.2, 7.75) {QC $-$ N};
+    \end{tikzpicture}
+    \evidencia{284 ojos Orbscan y 20 casos Pentacam convertidos. Solo la paquimetría, con mapeo físico, separa las clases parecido en los dos equipos. Los huecos, la resolución y el JPEG no explican la caída: un Orbscan degradado como un Pentacam sigue con AUC 1,00.}
+\end{frame}
+
+\begin{frame}{¿Lo confirma el modelo?}
+    \variante{B - preguntas}
+    \afirmacion{En la paquimetría, los dos modelos miran un resto del Pentacam que pasó como una banda más.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.62\textwidth}
+            \includegraphics[width=0.97\linewidth]{3_gradcam_pentacam.pdf}
+        \end{column}
+        \begin{column}{0.36\textwidth}
+            \centering
+            \dato[3.9cm]{486~µm}{mínimo impreso del queratocono Test/KCN\_17}\par\vspace{0.12cm}
+            \dato[3.9cm]{0,46 y 0,18}{fusión del PFI y de la capa reentrenada: los dos lo ven normal}
+        \end{column}
+    \end{columns}
+    \evidencia{Arriba el modelo del PFI y abajo la última capa reentrenada. La línea de progresión del espesor tiene un color de la paleta, no se detecta como rótulo y queda azul en el mapa convertido.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\tema{07}
+% ---------------------------------------------------------------------
+\begin{frame}{Respuestas y próximos pasos}
+    \variante{B - preguntas}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \begin{column}{0.48\textwidth}
+            {\bfseries\color{azul}H1}\enspace\veredicto{azul}{Se confirma en parte}\par\vspace{0.1cm}
+            \footnotesize Los grados del borde mueven la paquimetría (4 de 20 cambios), pero no la fusión. OD/OS y N/T delatan el ojo (AUC 0,98 a 1,00) si se espeja. El método los borra en el 100\,\% de los casos.\par\vspace{0.3cm}
+            {\bfseries\color{azul}H2}\enspace\veredicto{rojo}{No se confirma}\par\vspace{0.1cm}
+            \footnotesize El mapeo físico de la paquimetría funciona (15,5~µm), pero ningún modelo clasifica los Pentacam convertidos como a los Orbscan. El punto débil es el \textit{pool} del axial y las elevaciones.
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            {\bfseries\color{azul}Qué sigue}\par\vspace{0.1cm}
+            \footnotesize
+            \begin{enumerate}\setlength{\itemsep}{3pt}
+                \item Calibrar el axial y las elevaciones con los números que imprime el Pentacam.
+                \item Entrenar el modelo desde cero en el formato común limpio.
+                \item Separar las pantallas que mezcla Kaggle en el mapa sagital.
+                \item Validar con más casos Pentacam de Misiones, exportados en PNG.
+                \item Decidir qué hacer con el texto de adentro del mapa.
+            \end{enumerate}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\tema{08}
+\input{partes/90-temas}
+
+\input{partes/99-final}
+
+\end{document}

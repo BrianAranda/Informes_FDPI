@@ -1,0 +1,35 @@
+\section{Temas de la materia que abarca el trabajo}
+
+    La \textbf{Tabla \ref{tab:temas}} ubica cada tema del programa de la materia en la parte del trabajo donde se aplica. El análisis espectral con la transformada de Fourier en dos dimensiones, de la Unidad~4, es el único tema del programa que el trabajo no aborda.
+
+    \begin{table}[H] \centering \setstretch{1.0} \small
+        \caption{Temas del programa de la materia y parte del trabajo en la que se aplica cada uno.}
+        \label{tab:temas}
+        \begin{tblr}{
+            width = \linewidth, cells = {valign = m, halign = l}, colspec = {X[0.7]X[1.25]X[2.6]X[0.85]}, rowsep = 0.3 pt, colsep = 3 pt, hlines, vlines,
+            row{1} = {bg = gray!15, font = \bfseries, halign = c}, column{1} = {halign = c}}
+            Unidad & Tema del programa & Cómo se aplica & Parte \\
+            \SetCell[r=4]{c} 1. La imagen digital y su correcta adquisición
+              & Equipos de adquisición y sensores & Hendidura de luz y disco de Placido (Orbscan) contra cámara de Scheimpflug rotatoria (Pentacam). & Adquisición \\
+              & Elementos y parámetros de la imagen digital & Profundidad de bits real contra la del archivo, formato PNG contra JPEG. & Adquisición \\
+              & Captura adecuada & Zonas sin medición válida y recomendación de exportar sin pérdida. & Adquisición \\
+              & Cadena de adquisición & Información que se pierde desde la medición hasta el archivo. & Adquisición \\
+            \SetCell[r=6]{c} 2. Elementos de la imagen y transformaciones
+              & Resolución y píxeles & px/mm, campo medido y píxeles útiles de cada equipo, medidos con la grilla y el círculo del mapa. & Adquisición, rotulado \\
+              & Espacios de color & RGB, HSV y CIELab. Pseudocolor, luminancia de las paletas y $\Delta E$ entre colores. & Adquisición, mapeo \\
+              & Histograma & Colores únicos por imagen y distribución de colores de cada paleta. & Adquisición, mapeo \\
+              & Ruido digital & Artefactos de compresión JPEG y píxeles que cambian de banda. & Adquisición \\
+              & Transformaciones geométricas & Escalado a 54 px/mm y centrado del círculo de 9 mm. Espejado de los ojos izquierdos solo para la inferencia. & Rotulado, mapeo \\
+              & Umbralización & Saturación para segmentar el disco con dato y luminancia y croma para aislar el texto. & Rotulado, mapeo \\
+            \SetCell[r=4]{c} 3. Filtros de imágenes
+              & Manipulación de histograma & Emparejamiento de histogramas por cuantiles entre los ojos normales de los dos equipos (mapeo por \textit{pool}). No se realza el contraste, porque cambiaría el valor medido. & Mapeo \\
+              & Filtros de vecindad y de mediana & Mediana para detectar los píxeles que no son banda plana y transformada de distancia para rellenar los huecos con el color vecino. & Mapeo \\
+              & Filtros morfológicos & Cierre de la máscara del disco con dato, dilatación de la máscara de rótulos y apertura para separar los huecos sin dato. & Rotulado, mapeo \\
+              & Operaciones aritmético-lógicas & Máscaras para poner en blanco lo que está fuera del círculo y para combinar zonas. & Rotulado \\
+            \SetCell[r=4]{c} 4. Análisis espectral y de regiones
+              & Análisis espectral y transformada de Fourier 2D & No se aborda. & -- \\
+              & Segmentación & Agrupamiento con \textit{k-means} en CIELab para extraer la paleta del Pentacam y asignación de cada píxel a una banda de color. & Mapeo \\
+              & Extracción de regiones & Componentes conexas para detectar y clasificar los rótulos, y para ubicar los números impresos del Pentacam. & Rotulado, mapeo \\
+              & Preprocesamiento para inteligencia artificial & Eliminación de rótulos que sesgan al modelo, formato común entre equipos y evaluación con Grad-CAM y pruebas de oclusión. & Rotulado, mapeo \\
+        \end{tblr}
+    \end{table}

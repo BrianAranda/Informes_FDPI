@@ -1,0 +1,114 @@
+\section{Parte 1: Adquisición}
+
+    Esta parte responde en qué se diferencian el Orbscan y el Pentacam desde que miden la córnea hasta que la imagen llega al modelo, y qué información se pierde en el camino. Todo lo que se compara entre los dos equipos se mide dentro del círculo central de 9~mm, porque es la zona que cubren los mapas del Pentacam.
+
+    \subsection{Cómo mide cada equipo}
+
+        El \textbf{Orbscan} proyecta sobre la córnea 40 hendiduras de luz, 20 desde cada lado, y una cámara registra la luz que cada hendidura dispersa al atravesar la córnea. En cada hendidura se ubican 240 puntos de la cara anterior y de la cara posterior, y la elevación de cada cara sale por triangulación. El espesor es la distancia entre las dos caras. El equipo suma un disco de Placido, un patrón de anillos que se refleja en la película lagrimal, y de la deformación de esos anillos calcula la curvatura anterior, que es el mapa axial~\cite{tf:cairns}. El espesor se ajusta con un factor acústico de 0,92 para que coincida con la paquimetría por ultrasonido~\cite{tf:cairns}.
+
+        El \textbf{Pentacam} usa una cámara de Scheimpflug que gira alrededor del eje de fijación del ojo. La disposición de Scheimpflug inclina el plano del sensor respecto de la lente, para que un corte oblicuo de la córnea quede enfocado completo. En cada vuelta toma 25 o 50 imágenes de cortes radiales, en 1 o 2~s, y reconstruye las dos caras de la córnea a partir de esos cortes~\cite{tf:belin}. La curvatura se calcula a partir de la elevación medida y no con un disco de Placido. Una segunda cámara, de frente, registra la pupila.
+
+        La diferencia más visible está en el muestreo (\textbf{Figura \ref{fig:muestreo}}). Las hendiduras del Orbscan son paralelas y cubren el campo con una densidad pareja. Los cortes del Pentacam pasan todos por el centro, así que el centro queda muy muestreado y la periferia menos, porque los meridianos se separan al alejarse del eje. La \textbf{Tabla \ref{tab:equipos}} resume las ventajas y desventajas de cada principio.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=0.7\linewidth]{img/tf/1a_muestreo.png}
+            \caption{Esquema del muestreo de la córnea: hendiduras paralelas con anillos de Placido (a) y cortes radiales de Scheimpflug (b).}
+            \label{fig:muestreo}
+        \end{figure}
+
+        \begin{table}[H] \centering \setstretch{1.05}
+            \caption{Ventajas y desventajas del principio de medición de cada equipo.}
+            \label{tab:equipos}
+            \begin{tblr}{
+                width = \linewidth, cells = {valign = m, halign = l}, colspec = {X[0.6]X[2]X[2]}, rowsep = 1 pt, hlines, vlines,
+                row{1} = {bg = gray!15, font = \bfseries, halign = c}, column{1} = {font = \bfseries, halign = c}}
+                & Orbscan 3 & Pentacam \\
+                Ventajas & Curvatura anterior medida con Placido, que es el método clásico de la topografía. Muestreo parejo en todo el campo de 10~mm. & Todos los cortes pasan por el centro, donde suele empezar el queratocono. Cubre el círculo de 9~mm completo y marca las zonas poco confiables. Es el equipo más común en los centros de Misiones. \\
+                Desventajas & Las hendiduras se toman una tras otra, así que un movimiento del ojo durante el barrido deforma el mapa. El espesor depende de un factor de corrección. El axial depende del reflejo en la lágrima y deja zonas sin dato. & La periferia queda menos muestreada. La curvatura se deriva de la elevación en lugar de medirse. Kaggle entrega los mapas en JPEG de baja resolución. \\
+            \end{tblr}
+        \end{table}
+
+    \subsection{Cadena de adquisición}
+
+        Desde la medición hasta el archivo que recibe el modelo hay cinco pasos (\textbf{Figura \ref{fig:cadena}}). El equipo mide la elevación en números con decimales, los pasa a una escala de colores por bandas, los dibuja en su informe o pantalla con rótulos, alguien recorta cada mapa y lo guarda en un formato de imagen. Cada paso pierde información. La escala de colores es el paso que más pierde, porque reemplaza un valor continuo por una banda (de unos 20~µm de ancho en la paquimetría Orbscan). Ningún paso se puede deshacer del todo. Es lo mismo que pasa con una foto: una vez que se guarda en JPEG, el archivo RAW original no se puede reconstruir.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=\linewidth]{img/tf/1b_cadena.png}
+            \caption{Pasos desde la medición hasta el archivo de imagen en cada conjunto de datos.}
+            \label{fig:cadena}
+        \end{figure}
+
+    \subsection{Resolución}
+
+        El Orbscan guarda cada mapa con unas 2,4 veces más píxeles por milímetro que las imágenes de Kaggle, y dentro del círculo de 9~mm tiene unas 6 veces más píxeles (\textbf{Tabla \ref{tab:resolucion}}). Los px/mm del Orbscan se midieron con la separación de su grilla de 1~mm, y los del Pentacam con el radio del círculo de 9~mm ajustado al borde del mapa. Cada mapa del Pentacam tiene su propia escala dentro del recorte de 224~px, aunque todos muestran 9~mm.
+
+        \begin{table}[H] \centering \setstretch{1.05}
+            \caption{Resolución medida de los mapas de cada conjunto de datos.}
+            \label{tab:resolucion}
+            \begin{tblr}{
+                width = 0.85\linewidth, cells = {valign = m, halign = c}, colspec = {X[1.6]X[1]X[1]}, rowsep = 1 pt, hlines, vlines,
+                row{1} = {bg = gray!15, font = \bfseries}, column{1} = {halign = l}}
+                & Orbscan (PNG) & Pentacam (JPEG) \\
+                Píxeles por mm & 53,8 a 56,0 & 21,8 a 23,9 \\
+                µm por píxel & 17,9 a 18,6 & 41,9 a 45,9 \\
+                Campo de la imagen & 10 × 10~mm & 9,4 a 10,3~mm \\
+                Píxeles en el círculo de 9~mm & 183.794 a 199.504 & 30.251 a 36.225 \\
+                Tamaño en disco & 97 a 132~KB & 11 a 13~KB \\
+                Tamaño en memoria & 854 a 919~KB & 147~KB \\
+            \end{tblr}
+        \end{table}
+
+    \subsection{Profundidad de bits efectiva}
+
+        Los dos formatos guardan 24~bits por píxel, 8 por canal, pero el dato real son las bandas de la escala de colores. La mediana de colores distintos por imagen es de 6.382 en el Orbscan y de 26.824 en Kaggle, y casi todos son mezclas de los bordes entre bandas o ruido de la compresión JPEG. Las paletas reconstruidas en la Parte~3 tienen entre 24 y 40 colores, o sea entre 4,6 y 5,3~bits efectivos ($\log_2$ de la cantidad de colores). El archivo usa casi cinco veces más bits que los que lleva la medición.
+
+    \subsection{Escalas de color y escala de grises}
+
+        Las dos paletas cambian de tono en orden, pero su luminancia sube y baja: el rojo oscuro, el amarillo claro y el azul oscuro tienen luminancias muy distintas sin seguir el valor medido (\textbf{Figura \ref{fig:luminancia}}). Por eso pasar un mapa a escala de grises junta valores distintos en el mismo gris. Se encontraron 2 pares de colores en el Orbscan y 8 en el Pentacam que están separados por más de un tercio de la paleta y caen en el mismo gris, con una tolerancia de $\pm 3$ niveles de 0 a 255. Un modelo que reciba los mapas en gris no puede distinguir esos valores.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=0.85\linewidth]{img/tf/1e_luminancia.png}
+            \caption{Luminancia $L^*$ de cada color de la paleta de paquimetría, en el orden del valor medido.}
+            \label{fig:luminancia}
+        \end{figure}
+
+    \subsection{Formato y compresión}
+
+        Las imágenes de Kaggle son JPEG con una calidad estimada de 75, a partir de sus tablas de cuantización, y con el color submuestreado a la mitad en cada dirección (4:2:0). Para medir cuánto daña el JPEG a un mapa, se recomprimieron 40 mapas de paquimetría Orbscan, que vienen en PNG sin pérdida, y se contó qué fracción de los píxeles con dato cambia de banda de color (\textbf{Tabla \ref{tab:jpeg}}). Aun con calidad 95 cambia de banda el 4,2\,\% de los píxeles, y con la calidad de Kaggle el 7,4\,\%. Por eso, cuando el producto reciba estudios, conviene pedir la exportación en PNG o PDF y no en JPEG.
+
+        \begin{table}[H] \centering \setstretch{1.05}
+            \caption{Efecto de recomprimir como JPEG 40 mapas de paquimetría Orbscan.}
+            \label{tab:jpeg}
+            \begin{tblr}{
+                width = 0.85\linewidth, cells = {valign = m, halign = c}, colspec = {X[0.8]X[1.4]X[0.8]X[1.2]}, rowsep = 1 pt, hlines, vlines,
+                row{1} = {bg = gray!15, font = \bfseries}}
+                Calidad JPEG & Píxeles que cambian de banda ↓ & $\Delta E$ medio ↓ & Tamaño relativo al PNG \\
+                95 & 4,2\,\% & 3,7 & 1,01 \\
+                85 & 5,6\,\% & 4,7 & 0,63 \\
+                75 & 7,4\,\% & 5,5 & 0,49 \\
+                50 & 11,1\,\% & 6,9 & 0,34 \\
+                25 & 14,3\,\% & 8,3 & 0,23 \\
+            \end{tblr}
+        \end{table}
+
+    \subsection{Calidad de la medición}
+
+        No todo el círculo de 9~mm tiene dato (\textbf{Tabla \ref{tab:sindato}}). En el Orbscan los huecos son blancos y aparecen donde los párpados o un mal reflejo impiden medir. El axial cubre mucho menos que los otros mapas porque sale del disco de Placido, que necesita una película lagrimal pareja. El Pentacam completa todo el círculo y marca con una trama de puntos las zonas poco confiables, así que un hueco del Orbscan puede corresponder a una zona punteada del Pentacam con un valor de baja confianza.
+
+        \begin{table}[H] \centering \setstretch{1.05}
+            \caption{Fracción media del círculo de 9~mm sin dato en cada mapa.}
+            \label{tab:sindato}
+            \begin{tblr}{
+                width = 0.6\linewidth, cells = {valign = m, halign = c}, colspec = {X[1.6]X[1]X[1]}, rowsep = 1 pt, hlines, vlines,
+                row{1} = {bg = gray!15, font = \bfseries}, column{1} = {halign = l}}
+                Mapa & Orbscan & Pentacam \\
+                Axial & 36,2\,\% & 0,0\,\% \\
+                Elevación anterior & 2,7\,\% & 0,3\,\% \\
+                Elevación posterior & 8,7\,\% & 0,0\,\% \\
+                Paquimetría & 8,8\,\% & 0,0\,\% \\
+            \end{tblr}
+        \end{table}
+
+    \subsection{Qué se pierde en el camino}
+
+        La parte de adquisición deja tres conclusiones para el resto del trabajo. La primera es que el valor medido solo se conserva como una banda de color de unos 4,6 a 5,3~bits, así que cualquier conversión entre equipos tiene un error mínimo del orden de media banda. La segunda es que los dos conjuntos de datos no tienen la misma calidad de imagen: Kaggle tiene seis veces menos píxeles en el círculo de 9~mm y además está comprimido con pérdida. La tercera es que las zonas sin dato son distintas en cada equipo, y el modelo puede aprender a reconocer el equipo por la forma del hueco.

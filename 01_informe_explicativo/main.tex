@@ -1,0 +1,57 @@
+% LTeX: enabled=false
+\documentclass[11 pt,a4paper]{article}
+\input{config/packages}
+\input{config/formato}
+\begin{document}
+
+    \input{partes/titulo}
+    % \newpage \thispagestyle{empty} \null \newpage
+
+    \tableofcontents
+    % \newpage \thispagestyle{empty} \null \newpage
+
+    \newpage \input{partes/introduccion}
+    \newpage \input{partes/temas}
+    \newpage \input{partes/adquisicion}
+    \newpage \input{partes/rotulado}
+    \newpage \input{partes/mapeo}
+    \newpage \input{partes/conclusiones}
+
+    % Anexo
+    \newpage \input{partes/anexo}
+
+    % Referecias
+    \phantomsection
+    \addcontentsline{toc}{section}{Referencias}
+    \begin{thebibliography}{99} % Hasta 99 referencias, cambia unicamente el ancho reservado
+
+        % Datos y modelo
+        \bibitem{tf:cornorb}
+            M. E. A. Lazouni y M. El Habib Daho, ``CornOrb: A Multimodal Dataset of Orbscan Corneal Topography and Clinical Annotations for Keratoconus Detection,'' Zenodo, 2025. doi: 10.5281/zenodo.17127265. [En línea]. Disponible: \url{https://zenodo.org/records/17127265}
+
+        \bibitem{tf:kaggle}
+            ``Keratoconus detection,'' Kaggle. [En línea]. Disponible: \url{https://www.kaggle.com/datasets/elmehdi12/keratoconus-detection}
+
+        \bibitem{tf:altimemy}
+            A. H. Al-Timemy, Z. M. Mosa, Z. Alyasseri, A. Lavric, M. M. Lui, R. M. Hazarbassanov y S. Yousefi, ``A hybrid deep learning construct for detecting keratoconus from corneal maps,'' \textit{Transl. Vis. Sci. Technol.}, vol. 10, no. 14, art. 16, 2021.
+
+        \bibitem{tf:resnet}
+            K. He, X. Zhang, S. Ren y J. Sun, ``Deep residual learning for image recognition,'' en \textit{Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)}, 2016, pp. 770--778.
+
+        % Equipos
+        \bibitem{tf:cairns}
+            G. Cairns y C. N. J. McGhee, ``Orbscan computerized topography: attributes, applications, and limitations,'' \textit{J. Cataract Refract. Surg.}, vol. 31, no. 1, pp. 205--220, 2005.
+
+        \bibitem{tf:belin}
+            M. W. Belin y R. Ambrósio Jr., ``Scheimpflug imaging for keratoconus and ectatic disease,'' \textit{Indian J. Ophthalmol.}, vol. 61, no. 8, pp. 401--406, 2013.
+
+        % Sesgo y explicabilidad
+        \bibitem{tf:shortcut}
+            R. Geirhos, J.-H. Jacobsen, C. Michaelis, R. Zemel, W. Brendel, M. Bethge y F. A. Wichmann, ``Shortcut learning in deep neural networks,'' \textit{Nat. Mach. Intell.}, vol. 2, no. 11, pp. 665--673, 2020.
+
+        \bibitem{tf:gradcam}
+            R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh y D. Batra, ``Grad-CAM: Visual explanations from deep networks via gradient-based localization,'' en \textit{Proc. IEEE Int. Conf. Computer Vision (ICCV)}, 2017, pp. 618--626.
+
+    \end{thebibliography}
+
+\end{document}

@@ -1,0 +1,125 @@
+\section{Parte 2: Rotulado}
+
+    Un rótulo es todo lo que el \textit{software} del equipo dibuja sobre el mapa o alrededor de él y que no es la medición, como texto, números, marcas, líneas y símbolos. Esta parte describe los rótulos de los dos equipos, busca evidencia de que sesgan al modelo del PFI y propone un método automático para detectarlos y eliminarlos.
+
+    \subsection{Catálogo de rótulos}
+
+        La \textbf{Tabla \ref{tab:rotulos}} reúne los rótulos de cada equipo y lo que indica cada uno. Los cuatro primeros están siempre fuera del círculo central de 9~mm, el resto está dentro del mapa, mezclado con el dato.
+
+        \begin{table}[H] \centering \setstretch{1.0} \small
+            \caption{Rótulos que dibuja cada equipo y qué indica cada uno.}
+            \label{tab:rotulos}
+            \begin{tblr}{
+                width = \linewidth, cells = {valign = m, halign = l}, colspec = {X[1.2]X[1.1]X[1.3]X[1.6]}, rowsep = 1 pt, colsep = 3 pt, hlines, vlines,
+                row{1} = {bg = gray!15, font = \bfseries, halign = c}}
+                Rótulo & Orbscan & Pentacam & Qué indica \\
+                Grados y marcas del borde & Sí, en todo el contorno & Sí, en todo el contorno & Escala angular del mapa, con 0° a la derecha y 90° arriba. \\
+                OD / OS & No & Sí, arriba a la derecha & Ojo derecho (OD, \textit{oculus dexter}) u ojo izquierdo (OS, \textit{oculus sinister}). \\
+                N / T & Sí, en las esquinas de abajo & Sí, en las esquinas de abajo & Lado nasal y lado temporal. Su posición delata el ojo. \\
+                Lupa de 9~mm & No & Sí, arriba a la izquierda & Diámetro de la zona mostrada. \\
+                Grilla y anillos & Grilla azul cada 1~mm y anillos grises & Anillos negros & Distancia al centro, en mm. \\
+                Números impresos & Espesor en 7 puntos y curvatura & Espesor sobre una línea, elevación y curvatura & Valores medidos en puntos del mapa. \\
+                Letra K y punto más delgado & Recuadro K y círculo chico & Círculo chico & Centro de la queratometría y punto de menor espesor. \\
+                Pupila & Anillo blanco & Círculo punteado & Borde de la pupila durante el examen. \\
+                Líneas de color & Meridianos en el axial & Línea de progresión del espesor y meridianos & Ejes de curvatura o dirección del análisis. \\
+                Trama de puntos & No & Sí & Zona extrapolada, poco confiable. \\
+            \end{tblr}
+        \end{table}
+
+    \subsection{Hipótesis}
+
+        La hipótesis es que los rótulos OD/OS, N/T y los grados del borde influyen en la predicción del modelo. Los dos primeros dicen de qué ojo se trata. Si en el entrenamiento un ojo tuviera más casos de una clase, la red podría aprender a reconocer la letra en lugar de la córnea. Los grados del borde son iguales en todos los mapas de un equipo, pero tapan la periferia de forma distinta en cada imagen, según dónde termine el dato, y la red los ve igual que a los colores.
+
+        El modelo del PFI no permite probar OD/OS y N/T. El Orbscan no dibuja OD/OS, y en el entrenamiento las letras N y T ya se taparon con blanco. Para esos rótulos se usa una prueba más simple, que mide si el ojo se puede adivinar a partir de la imagen. Se espejan los ojos izquierdos para que todos queden orientados como derechos, se reduce cada imagen a $32 \times 32$~px en escala de grises y una regresión logística intenta adivinar si era OD u OS. Se usaron 400 ojos de CornOrb y los 573 casos de Kaggle, con validación cruzada de 5 particiones (\textbf{Tabla \ref{tab:lateralidad}}). Un AUC de 0,5 indica que no queda ninguna pista del ojo.
+
+        \begin{table}[H] \centering \setstretch{1.05}
+            \caption{AUC de una regresión logística que adivina el ojo original en imágenes espejadas.}
+            \label{tab:lateralidad}
+            \begin{tblr}{
+                width = \linewidth, cells = {valign = m, halign = c}, colspec = {X[1.6]X[1]X[1.2]X[1]X[1.1]}, rowsep = 1 pt, hlines, vlines,
+                row{1} = {bg = gray!15, font = \bfseries}, column{1} = {halign = l}}
+                Equipo y mapa & Solo espejado & Sin grados, OD/OS ni N/T & Recorte a 9~mm & Sin ningún texto \\
+                Orbscan, paquimetría & 0,99 & 1,00 & 0,98 & 0,67 \\
+                Orbscan, elevación anterior & 0,98 & 1,00 & 0,52 & 0,48 \\
+                Pentacam, paquimetría & 1,00 & 0,74 & 0,74 & 0,73 \\
+                Pentacam, elevación anterior & 1,00 & 0,96 & 0,96 & 0,77 \\
+            \end{tblr}
+        \end{table}
+
+        Con los rótulos espejados el ojo se adivina casi siempre (AUC de 0,98 a 1,00). Sacar los grados, OD/OS y N/T no alcanza, porque los números y letras de adentro del mapa, como la K del Orbscan o los valores del Pentacam, también quedan invertidos al espejar. El ojo deja de notarse solo cuando no queda texto, como en la elevación Orbscan recortada a 9~mm (AUC de 0,52). Por eso la propuesta de esta parte no espeja las imágenes. El espejado se aplica solo al usar el modelo del PFI, que se entrenó así. En CornOrb el riesgo de atajo por el ojo es bajo, porque los ojos derechos e izquierdos están balanceados y los dos ojos de un paciente tienen la misma etiqueta, pero en otro conjunto de datos puede no ser así.
+
+    \subsection{Evidencia con el modelo del PFI}
+
+        Para los grados del borde sí se puede usar el modelo. Se eligieron al azar, con semilla 42, 10 ojos normales y 10 con queratocono entre los 59 ojos de prueba del PFI, que el modelo nunca vio. Cada uno de sus cuatro mapas se evaluó con tres entradas. La original es la imagen tal como se usó en el entrenamiento. En la versión sin marcas se pintan de blanco solo los píxeles de los grados y las marcas del borde, sin tocar el resto. En la versión propuesta se pone en blanco todo lo que está fuera del círculo de 9~mm.
+
+        Sobre la entrada original se calculó Grad-CAM~\cite{tf:gradcam}. Grad-CAM deriva la salida de la red respecto de la última capa convolucional y arma un mapa de calor de las zonas que empujan la predicción. Se calculó para la clase predicha y se promedió entre los cinco modelos de cada mapa. Con ese mapa se midió qué fracción del calor cae sobre los rótulos y fuera del círculo de 9~mm, y se comparó con la fracción del área que ocupa cada zona. Si la red no mirara los rótulos, su fracción de calor sería mucho menor que su fracción de área. La comparación entre la entrada original y las otras dos es una prueba de oclusión, que mide cuánto cambia la probabilidad $p$ de queratocono al tapar una zona (\textbf{Tabla \ref{tab:oclusion}}).
+
+        \begin{table}[H] \centering \setstretch{1.05} \small
+            \caption{Calor de Grad-CAM y prueba de oclusión en 20 ojos de prueba de CornOrb, por mapa.}
+            \label{tab:oclusion}
+            \begin{tblr}{
+                width = \linewidth, cells = {valign = m, halign = c}, colspec = {X[1.5]X[1]X[1]X[1]X[1]X[1]}, rowsep = 1 pt, colsep = 3 pt, hlines, vlines,
+                row{1} = {bg = gray!15, font = \bfseries}, column{1} = {halign = l}}
+                & Elevación anterior & Axial & Paquimetría & Elevación posterior & Fusión \\
+                Aciertos con la entrada original & 19 de 20 & 19 de 20 & 14 de 20 & 19 de 20 & 19 de 20 \\
+                Calor sobre rótulos (área) & 0,03 (0,07) & 0,03 (0,07) & 0,06 (0,08) & 0,03 (0,07) & -- \\
+                Calor fuera de 9~mm (área) & 0,10 (0,27) & 0,09 (0,27) & 0,21 (0,28) & 0,10 (0,28) & -- \\
+                Ojos con el máximo de calor fuera de 9~mm & 0 & 0 & 7 & 0 & -- \\
+                Sin marcas: $|\Delta p|$ medio (máximo) & 0,09 (0,39) & 0,05 (0,25) & 0,14 (0,60) & 0,08 (0,30) & 0,18 máx. \\
+                Sin marcas: cambios de clase & 1 & 2 & 4 & 0 & 0 \\
+                Propuesta: $|\Delta p|$ medio (máximo) & 0,06 (0,26) & 0,08 (0,34) & 0,21 (0,65) & 0,11 (0,34) & 0,24 máx. \\
+                Propuesta: cambios de clase & 0 & 1 & 3 & 2 & 0 \\
+            \end{tblr}
+        \end{table}
+
+        La paquimetría es el mapa que más depende de los grados. Le dedica a los rótulos casi tanto calor como el área que ocupan (0,06 contra 0,08), en 7 de los 20 ojos su máximo de calor está fuera del círculo de 9~mm, y al borrar solo los grados su probabilidad cambia 0,14 en promedio y hasta 0,60, con 4 cambios de clase. Los otros tres mapas miran sobre todo el interior: el calor sobre los rótulos es menos de la mitad de su área y ningún máximo cae afuera. La fusión no cambió de clase en ninguna versión (9 VP, 1 FN, 10 VN y 0 FP) y su AUC pasó de 1,00 a 0,99, porque los otros tres mapas pesan más que la paquimetría.
+
+        La \textbf{Figura \ref{fig:gradcam_orbscan}} muestra tres paquimetrías con calor sobre los grados del borde. En el ojo con queratocono 9KKWQ\_OS (a, d) el modelo da $p = 0{,}28$, por debajo de su umbral de 0,31, y lo clasifica como normal. Al borrar solo los grados la probabilidad sube a 0,87 y lo detecta, así que los grados lo empujaban hacia la clase equivocada. En los dos ojos normales (b, e y c, f) el calor también se concentra en los grados del lado derecho.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=\linewidth]{img/tf/2_gradcam_orbscan.pdf}
+            \caption{Paquimetrías Orbscan como las ve la red (a--c) y su Grad-CAM con la probabilidad antes y después de borrar los grados (d--f).}
+            \label{fig:gradcam_orbscan}
+        \end{figure}
+
+        La versión propuesta, con todo lo de afuera en blanco, cambia la probabilidad todavía más en la paquimetría (0,21 en promedio). Ese cambio no muestra que el rótulo importe. Muestra que el modelo nunca vio una periferia blanca, porque se entrenó con los rótulos. Por ejemplo, el ojo normal WCV5B\_OD pasa de $p = 0{,}04$ a $0{,}70$. La conclusión es que la eliminación de rótulos tiene que aplicarse también al entrenar, no solo al predecir.
+
+    \subsection{Detección automática}
+
+        Cada \textit{software} dibuja los rótulos del borde siempre en el mismo lugar respecto del círculo de 9~mm, así que alcanza con ubicar ese círculo y buscar el texto fuera de él. El método tiene tres pasos.
+
+        \begin{enumerate}[label=\textbf{\arabic*)}]
+            \item \textbf{Geometría.} En el Orbscan el centro del mapa es el centro de la imagen y los px/mm salen de la separación de la grilla azul de 1~mm en las 25 filas de arriba. Si la grilla está tapada, se usan los 10~mm del campo. En el Pentacam se umbraliza la saturación en HSV (mayor que 60 de 255), se cierra la máscara con un elemento de $5 \times 5$~px y al contorno más grande se le ajusta un círculo por mínimos cuadrados. Su radio corresponde a 4,5~mm.
+            \item \textbf{Texto.} Se marcan los píxeles oscuros y casi sin color, con luminancia $L^* < 60$ y croma $\sqrt{a^{*2}+b^{*2}} < 18$ en CIELab, que están fuera del círculo. Se agrupan en componentes conexas de 8 vecinos y se descartan las de menos de 8~px en el Orbscan y de 4~px en el Pentacam.
+            \item \textbf{Clasificación.} Cada componente se clasifica por la posición de su centro y su alto, relativos al lado de la imagen. En el Pentacam, OD/OS es un texto alto en el 20\,\% de arriba y el 30\,\% de la derecha, la lupa está en el cuarto superior izquierdo y N/T son textos altos en las esquinas de abajo. En el Orbscan, N/T son las componentes altas de las esquinas de abajo. Todo lo demás son grados y marcas.
+        \end{enumerate}
+
+        La \textbf{Figura \ref{fig:deteccion}} muestra los rótulos detectados en una paquimetría de cada equipo, con el círculo de 9~mm punteado.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=\linewidth]{img/tf/2_deteccion.pdf}
+            \caption{Rótulos detectados y clasificados automáticamente en un mapa de cada equipo.}
+            \label{fig:deteccion}
+        \end{figure}
+
+        Para controlar el método se tomaron al azar 100 ojos de CornOrb y 100 casos de Kaggle, con sus cuatro mapas (800 imágenes). En el Orbscan se encontraron N y T en el 100\,\% de los mapas y entre 112 y 121 componentes de grados y marcas por mapa. En el Pentacam se encontraron OD/OS, N/T y la lupa en el 100\,\% de las paquimetrías y elevaciones. En el mapa sagital, OD/OS apareció en el 67\,\% y N/T en el 85\,\%, porque Kaggle mezcla capturas de pantallas distintas del Pentacam y algunas no dibujan esos rótulos, lo que se verificó a ojo. Los px/mm medidos van de 53,5 a 56,0 en el Orbscan y de 21,9 a 24,1 en el Pentacam.
+
+    \subsection{Eliminación propuesta}
+
+        La propuesta es poner en blanco todo lo que está fuera del círculo de 9~mm, el fondo de los dos equipos. En el Pentacam se deja un margen de 2~px hacia adentro para sacar también las marcas que tocan el borde. Después de eliminar no quedó ningún píxel de texto fuera del círculo en las 800 imágenes del control. Las \textbf{Figuras \ref{fig:antes_orbscan}} y \textbf{\ref{fig:antes_pentacam}} muestran tres mapas de cada equipo antes y después.
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=\linewidth]{img/tf/2_antes_despues_orbscan.pdf}
+            \caption{Mapas Orbscan antes (a--c) y después (d--f) de eliminar los rótulos.}
+            \label{fig:antes_orbscan}
+        \end{figure}
+
+        \begin{figure}[H] \centering
+            \includegraphics[width=\linewidth]{img/tf/2_antes_despues_pentacam.pdf}
+            \caption{Mapas Pentacam antes (a--c) y después (d--f) de eliminar los rótulos.}
+            \label{fig:antes_pentacam}
+        \end{figure}
+
+        Se eligió poner en blanco el exterior del círculo y no recortar esquinas con coordenadas fijas por tres motivos. Los grados rodean todo el mapa y no solo las esquinas. En el Pentacam cada mapa tiene otra escala (de 21,9 a 24,1~px/mm) y el círculo no está centrado en la imagen, así que la geometría se mide en cada imagen. Y fuera del círculo no hay dato del Pentacam que reconstruir, así que rellenar con \textit{inpainting} solo inventaría colores. El costo es la periferia del Orbscan entre los 9 y los 10~mm, que el Pentacam no tiene. Con todo lo de afuera en blanco se pierde en promedio el 4,6\,\% de los píxeles con dato del Orbscan (hasta el 12,7\,\%) y el 0,7\,\% del Pentacam, que corresponde al margen de 2~px.
+
+        Los números y las letras de adentro del mapa no se eliminan. Son el hallazgo que queda abierto en esta parte: delatan el ojo cuando la imagen se espeja (\textbf{Tabla \ref{tab:lateralidad}}) y no se puede probar con el modelo del PFI si lo sesgan, porque están en todas las imágenes de entrenamiento. Borrarlos implica rellenar con el color vecino dentro del mapa, que sí es dato. La Parte~3 lo hace para llevar los dos equipos al mismo formato.
