@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Rotulado: técnicas y temas de la materia</title>
+<style>
+  :root { --bg:#fafaf7; --ink:#1d1d1b; --mut:#6b6b66; --dato:#2f7fb8; --hueco:#e4572e; --nuevo:#f2a541; --halo:#9a9a9a; --line:#d8d8d2;
+          --u1:#7a5195; --u2:#2f7fb8; --u3:#3a9d5d; --u4:#d1733a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.45; }
+  main { max-width:1180px; margin:0 auto; padding:28px 24px 40px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--mut); margin:0 0 22px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px 22px; margin-bottom:22px; }
+  h2 { font-size:19px; margin:0 0 6px; }
+  .q { color:var(--mut); margin:0 0 14px; font-size:14.5px; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  figure { margin:0; text-align:center; }
+  figcaption { font-size:13px; color:var(--mut); margin-top:6px; max-width:250px; }
+  canvas { image-rendering:pixelated; border:1px solid var(--line); border-radius:4px; background:#fff; }
+  .arrow { align-self:center; font-size:24px; color:var(--mut); }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:13px; margin-top:12px; color:var(--mut); }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:2px; margin-right:5px; vertical-align:-1px; border:1px solid #0002; }
+  .take { margin-top:14px; font-size:14.5px; border-left:3px solid var(--dato); padding:4px 0 4px 12px; }
+  .ctrl { margin:6px 0 12px; font-size:14px; }
+  .ctrl input { vertical-align:middle; width:160px; }
+  .chips { margin:0 0 10px; display:flex; gap:6px; flex-wrap:wrap; }
+  .chip { font-size:12px; padding:2px 8px; border-radius:20px; color:#fff; white-space:nowrap; }
+  .u1{background:var(--u1)} .u2{background:var(--u2)} .u3{background:var(--u3)} .u4{background:var(--u4)}
+  .nb { font-size:12px; padding:2px 8px; border-radius:20px; border:1px solid var(--line); color:var(--mut); }
+  ol.flow { counter-reset:s; list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+  ol.flow li { border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13.5px; position:relative; }
+  ol.flow li b { display:block; font-size:14px; margin-bottom:3px; }
+  ol.flow li .where { font-size:12px; color:var(--mut); margin-top:5px; }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#f1f1ec; }
+  td.c { text-align:center; }
+  .def { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .def div { border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:14px; }
+  .btns button { font:inherit; font-size:13px; padding:4px 10px; margin:0 4px 6px 0; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+  .btns button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  @media (max-width:700px){ .def{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rotulado: técnicas, unidades y temas de la materia</h1>
+  <p class="sub">Versión con la decisión final: se elimina todo lo que no es banda de color, adentro y afuera del círculo de 9&nbsp;mm, para que Orbscan y Pentacam queden en el mismo formato y la red vea solo el mapa topográfico. Las cuadrículas son esquemáticas: imitan píxeles, no son imágenes reales.</p>
+
+  <section>
+    <h2>0 · Qué es dato y qué es rótulo</h2>
+    <div class="def">
+      <div><b style="color:var(--dato)">Dato</b><br>Los píxeles de pseudocolor: cada color es una banda de la paleta y representa un valor medido (espesor en µm, elevación o curvatura). Son colores saturados.</div>
+      <div><b style="color:var(--hueco)">Rótulo</b><br>Todo lo que el software dibuja y no es medición. Afuera del círculo: grados, marcas, N/T, OD/OS, lupa. <b>Adentro</b> (nuevo): grilla, anillos, cruz, diagonales, números impresos y la K. Son grises, negros o blancos, sin color de paleta.</div>
+    </div>
+    <p class="take">Afuera del círculo no hay dato debajo del rótulo, así que se pone en blanco. Adentro sí hay dato debajo, así que no se puede poner en blanco: el rótulo se <b>reemplaza por la banda vecina</b>.</p>
+  </section>
+
+  <section>
+    <h2>1 · El recorrido completo, en orden</h2>
+    <ol class="flow">
+      <li><b>1. Geometría</b>Centro y px/mm. Orbscan: grilla azul de 1&nbsp;mm. Pentacam: S&nbsp;&gt;&nbsp;60 en HSV, cierre 5×5, círculo por mínimos cuadrados.<div class="where">U2 resolución, espacios de color, umbral · U3 morfología</div></li>
+      <li><b>2. Plantilla de marcas fijas</b>Filtro de mediana 5×5 en muchas imágenes: lo que no es plano en más del 25&nbsp;% es grilla o marca fija. Dilatación 3×3.<div class="where">U3 filtro de mediana, morfología</div></li>
+      <li><b>3. Etiquetado por banda</b>Cada píxel se pasa a CIELab y toma la banda de paleta más cercana (ΔE ≤ 4). Lo que no se parece a ninguna queda "sin banda".<div class="where">U2 espacios de color, pseudocolor · U4 segmentación</div></li>
+      <li><b>4. Huecos reales</b>Apertura 17×17 sobre el blanco: sobreviven solo las zonas blancas de más de 0,3&nbsp;mm, que son falta de dato. Los anillos y marcas blancas finas desaparecen.<div class="where">U3 morfología (apertura)</div></li>
+      <li><b>5. Relleno</b>Transformada de distancia: cada píxel de rótulo toma la banda del píxel con dato más cercano.<div class="where">U3 filtros de vecindad</div></li>
+      <li><b>6. Afuera en blanco</b>Máscara del círculo de 9&nbsp;mm: todo lo de afuera se pone en blanco (grados, N/T, OD/OS, lupa).<div class="where">U3 operaciones lógicas con máscaras</div></li>
+      <li><b>7. Formato común</b>Escalado a 54&nbsp;px/mm y centrado (afín, vecino más cercano). OS se espeja a OD.<div class="where">U2 transformaciones geométricas</div></li>
+    </ol>
+    <p class="take">Pentacam sigue el mismo camino con un cambio: su paleta sale de <i>k-means</i> en CIELab (es JPEG, no tiene colores exactos) y las líneas finas de color también se tratan como rótulo.</p>
+  </section>
+
+  <section>
+    <h2>2 · Cierre 5×5: medir el círculo del Pentacam</h2>
+    <div class="chips"><span class="chip u2">U2 · Umbralización (S de HSV)</span><span class="chip u3">U3 · Filtros morfológicos</span><span class="nb">notebook U2 · 1 Espacios de color</span><span class="nb">notebook U3 · 3 Filtros morfológicos</span></div>
+    <p class="q">El umbral de saturación marca el disco de pseudocolor, pero el texto gris de adentro deja <b>agujeros</b>. Con agujeros, el contorno sale roto y el radio (la regla de 4,5&nbsp;mm) queda mal medido. El cierre (dilatar y después erosionar) los tapa sin agrandar el disco. Solo arregla la máscara con la que se mide; no toca la imagen.</p>
+    <div class="row">
+      <figure><canvas id="c1a"></canvas><figcaption>a) Máscara umbralizada con agujeros.</figcaption></figure>
+      <div class="arrow">→</div>
+      <figure><canvas id="c1b"></canvas><figcaption>b) Dilatación 5×5: se llenan los agujeros pero el disco crece.</figcaption></figure>
+      <div class="arrow">→</div>
+      <figure><canvas id="c1c"></canvas><figcaption>c) Erosión 5×5: el borde vuelve a su lugar. Eso es el cierre.</figcaption></figure>
+    </div>
+    <div class="legend"><span><i style="background:var(--dato)"></i>dato (S &gt; 60)</span><span><i style="background:var(--hueco)"></i>agujero por texto interno</span><span><i style="background:var(--nuevo)"></i>agregado por la dilatación</span></div>
+  </section>
+
+  <section>
+    <h2>3 · Limpieza adentro del círculo, paso a paso</h2>
+    <div class="chips"><span class="chip u2">U2 · Espacios de color / pseudocolor</span><span class="chip u3">U3 · Mediana</span><span class="chip u3">U3 · Apertura</span><span class="chip u3">U3 · Vecindad</span><span class="chip u4">U4 · Segmentación</span><span class="nb">notebook U2 · 4 Paletas de colores</span><span class="nb">notebook U3 · 1 Filtros</span></div>
+    <p class="q">Un trozo de paquimetría con bandas de color, grilla gris, un número oscuro, un anillo blanco fino y un hueco blanco grande donde el equipo no midió. Recorré los pasos:</p>
+    <div class="btns" id="pasos"></div>
+    <div class="row">
+      <figure><canvas id="c4"></canvas><figcaption id="cap4" style="max-width:520px"></figcaption></figure>
+    </div>
+    <div class="legend"><span><i style="background:#c8c8c8"></i>grilla</span><span><i style="background:#222"></i>número</span><span><i style="background:var(--hueco)"></i>sin banda (rótulo)</span><span><i style="background:repeating-linear-gradient(45deg,#fff 0 3px,#bbb 3px 5px)"></i>hueco real sin dato</span></div>
+    <p class="take">Por qué la apertura de 17×17 y no un umbral de blanco a secas: el anillo blanco de la pupila y el hueco sin dato son los dos blancos. La apertura borra lo que no entra un cuadrado de 17&nbsp;px (0,3&nbsp;mm), así que el anillo fino se trata como rótulo y se rellena, y el hueco grande se conserva en blanco como "sin dato".</p>
+  </section>
+
+  <section>
+    <h2>4 · Dilatación de la máscara de rótulos</h2>
+    <div class="chips"><span class="chip u3">U3 · Filtros morfológicos</span><span class="chip u4">U4 · Preprocesamiento para IA</span><span class="nb">notebook U3 · 3 Filtros morfológicos</span></div>
+    <p class="q">La letra tiene un <b>halo</b> gris de suavizado que no pasa el umbral, así que la máscara queda más fina que la letra. Dilatarla la ensancha. Se usa 3×3 en la plantilla, 5×5 para borrar en la prueba de oclusión y 9×9 para medir el calor del Grad-CAM.</p>
+    <div class="ctrl">Elemento: <input id="k" type="range" min="0" max="4" value="2"> <b id="kl">5×5</b></div>
+    <div class="row">
+      <figure><canvas id="c2a"></canvas><figcaption>a) Letra: núcleo oscuro y halo gris.</figcaption></figure>
+      <div class="arrow">→</div>
+      <figure><canvas id="c2b"></canvas><figcaption>b) Máscara umbralizada: solo el núcleo.</figcaption></figure>
+      <div class="arrow">→</div>
+      <figure><canvas id="c2c"></canvas><figcaption id="cap2c">c) Máscara dilatada.</figcaption></figure>
+      <div class="arrow">→</div>
+      <figure><canvas id="c2d"></canvas><figcaption>d) Lo que queda al borrar con esa máscara.</figcaption></figure>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <figure><canvas id="c3a"></canvas><figcaption>e) Grad-CAM borroso con máscara sin dilatar.</figcaption></figure>
+      <figure><canvas id="c3b"></canvas><figcaption>f) Con máscara 9×9.</figcaption></figure>
+    </div>
+    <p class="take" id="t3"></p>
+  </section>
+
+  <section>
+    <h2>5 · Espejado y lateralidad</h2>
+    <div class="chips"><span class="chip u2">U2 · Transformaciones geométricas</span><span class="chip u2">U2 · Luminancia (gris)</span><span class="chip u4">U4 · Preprocesamiento para IA</span><span class="nb">notebook U2 · 5 Espacio YIQ</span><span class="nb">notebook U2 · 3 Procesamiento interactivo</span></div>
+    <p class="q">Al espejar los OS, todo el texto queda al revés y delata el ojo. Una regresión logística sobre la imagen en gris de 32×32 intenta adivinar si era OD u OS. AUC 0,5 = no queda pista; 1,0 = se nota siempre.</p>
+    <table>
+      <tr><th>Equipo y mapa</th><th>Solo espejado</th><th>Sin grados, OD/OS ni N/T</th><th>Formato común sin ninguna marca</th></tr>
+      <tr><td>Orbscan, paquimetría</td><td class="c">0,99</td><td class="c">1,00</td><td class="c"><b>0,54</b></td></tr>
+      <tr><td>Orbscan, elevación anterior</td><td class="c">0,98</td><td class="c">1,00</td><td class="c"><b>0,47</b></td></tr>
+      <tr><td>Pentacam, paquimetría</td><td class="c">1,00</td><td class="c">0,74</td><td class="c">0,73</td></tr>
+      <tr><td>Pentacam, elevación anterior</td><td class="c">1,00</td><td class="c">0,96</td><td class="c">0,77</td></tr>
+    </table>
+    <p class="take">Sacar solo lo de afuera no alcanza: lo que delata el ojo son las marcas internas. Al sacarlas, el Orbscan cae a azar y el espejado deja de ser un problema. En el Pentacam queda algo (0,73 a 0,77) que no es texto.</p>
+  </section>
+
+  <section>
+    <h2>6 · Unidades, temas y notebooks que usa el rotulado</h2>
+    <table>
+      <tr><th>Unidad</th><th>Tema del programa</th><th>Cómo se usa en el rotulado</th><th>Notebook de la materia</th></tr>
+      <tr><td><span class="chip u1">U1</span></td><td>Elementos de la imagen, captura y cadena de adquisición</td><td>El rótulo es parte del archivo exportado, no de la medición: lo agrega el software al final de la cadena.</td><td>—</td></tr>
+      <tr><td><span class="chip u2">U2</span></td><td>Resolución y píxeles</td><td>px/mm con la grilla (Orbscan) o el círculo de 4,5&nbsp;mm (Pentacam); umbral de 0,3&nbsp;mm = 17&nbsp;px para los huecos.</td><td>—</td></tr>
+      <tr><td><span class="chip u2">U2</span></td><td>Espacios de color</td><td>HSV (saturación) para el disco con dato; CIELab (L*, croma, ΔE) para el texto y para asignar bandas.</td><td>1 Espacios de color · 2 Criterio empírico · 5 YIQ</td></tr>
+      <tr><td><span class="chip u2">U2</span></td><td>Pseudocolor y paletas</td><td>El dato es una paleta discreta: cada píxel válido es una banda. Lo que no es banda es rótulo.</td><td>4 Paletas de colores</td></tr>
+      <tr><td><span class="chip u2">U2</span></td><td>Umbralización</td><td>S &gt; 60 (disco); L* &lt; 60 y croma &lt; 18 (texto); ΔE ≤ 4 (banda); mín. &gt; 235 (blanco).</td><td>3 Procesamiento interactivo</td></tr>
+      <tr><td><span class="chip u2">U2</span></td><td>Transformaciones geométricas</td><td>Escalado afín a 54&nbsp;px/mm con vecino más cercano (no mezcla colores), centrado y espejado de OS.</td><td>3 Procesamiento interactivo</td></tr>
+      <tr><td><span class="chip u3">U3</span></td><td>Filtros de vecindad y de mediana</td><td>Mediana 5×5 para hallar lo que no es plano (plantilla de grilla y marcas); transformada de distancia para rellenar con la banda vecina.</td><td>1 Filtros · 2 Kernels</td></tr>
+      <tr><td><span class="chip u3">U3</span></td><td>Filtros morfológicos</td><td>Cierre 5×5 (disco), dilatación 3×3/5×5/9×9 (rótulos), apertura 17×17 (huecos reales).</td><td>3 Filtros morfológicos</td></tr>
+      <tr><td><span class="chip u3">U3</span></td><td>Operaciones aritmético-lógicas</td><td>AND/OR entre máscaras; poner en blanco lo de afuera del círculo.</td><td>—</td></tr>
+      <tr><td><span class="chip u4">U4</span></td><td>Segmentación</td><td>Asignación de cada píxel a una banda; <i>k-means</i> en CIELab para la paleta del Pentacam.</td><td>—</td></tr>
+      <tr><td><span class="chip u4">U4</span></td><td>Extracción de regiones</td><td>Componentes conexas de 8 vecinos para detectar y clasificar los rótulos de afuera por posición y alto.</td><td>4 Detección de defectos en PCBs (U3)</td></tr>
+      <tr><td><span class="chip u4">U4</span></td><td>Preprocesamiento para IA</td><td>Formato común sin rótulos; Grad-CAM, oclusión y prueba de lateralidad para medir si el rótulo influye.</td><td>—</td></tr>
+    </table>
+  </section>
+</main>
+<script>
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function grid(n,f){return Array.from({length:n},(_,y)=>Array.from({length:n},(_,x)=>f(x,y)));}
+function dil(m,r){const n=m.length;return grid(n,(x,y)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const a=x+i,b=y+j;if(a>=0&&b>=0&&a<n&&b<n&&m[b][a])return 1;}return 0;});}
+function ero(m,r){const n=m.length;return grid(n,(x,y)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const a=x+i,b=y+j;if(a<0||b<0||a>=n||b>=n||!m[b][a])return 0;}return 1;});}
+function draw(id,n,col,S=9){const c=document.getElementById(id);c.width=c.height=n*S;const g=c.getContext('2d');for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=col(x,y);if(!v)continue;if(v==='hatch'){g.fillStyle='#fff';g.fillRect(x*S,y*S,S,S);g.strokeStyle='#bbb';g.beginPath();g.moveTo(x*S,y*S+S);g.lineTo(x*S+S,y*S);g.stroke();continue;}g.fillStyle=v;g.fillRect(x*S,y*S,S,S);}g.strokeStyle='rgba(0,0,0,.05)';for(let i=0;i<=n;i++){g.beginPath();g.moveTo(i*S,0);g.lineTo(i*S,n*S);g.stroke();g.beginPath();g.moveTo(0,i*S);g.lineTo(n*S,i*S);g.stroke();}return g;}
+
+// ---- 2: cierre ----
+{const N=30,cx=14.5,cy=14.5,R=11;
+const disco=grid(N,(x,y)=>((x-cx)**2+(y-cy)**2<=R*R)?1:0);
+const hu=grid(N,(x,y)=>{if((x>=8&&x<=10&&y>=9&&y<=10)||(x>=17&&x<=19&&y>=17&&y<=18)||(x>=12&&x<=13&&y>=19&&y<=20)||(x>=20&&x<=21&&y>=8&&y<=9))return 1;const d=Math.hypot(x-cx,y-cy);return (Math.abs(d-6)<0.5&&(x+y)%3!==0)?1:0;});
+const u=grid(N,(x,y)=>disco[y][x]&&!hu[y][x]?1:0),D=dil(u,2),C=ero(D,2);
+draw('c1a',N,(x,y)=>u[y][x]?css('--dato'):(disco[y][x]?css('--hueco'):null));
+draw('c1b',N,(x,y)=>D[y][x]?(u[y][x]?css('--dato'):css('--nuevo')):null);
+draw('c1c',N,(x,y)=>C[y][x]?(u[y][x]?css('--dato'):css('--nuevo')):null);}
+
+// ---- 3: limpieza interna ----
+{const N=40,S=13;
+const BANDAS=['#1f3b99','#2a7fd4','#3fb7c9','#46b85a','#c6d93a','#f2c230','#f08a24','#d7301f'];
+const band=grid(N,(x,y)=>{const d=Math.hypot(x-17,y-21)+0.18*x;return Math.max(0,Math.min(7,Math.floor(d/3.6)));});
+const hueco=grid(N,(x,y)=>((x-31)**2/30+(y-8)**2/18)<=1?1:0);          // zona sin medición (grande)
+const anillo=grid(N,(x,y)=>Math.abs(Math.hypot(x-15,y-22)-5.5)<0.55?1:0); // anillo blanco fino (pupila)
+const grilla=grid(N,(x,y)=>(x%10===4||y%10===4)?1:0);
+const num=grid(N,(x,y)=>{const d=[[22,27],[23,27],[24,27],[22,28],[24,28],[22,29],[23,29],[24,29],[24,30],[22,31],[23,31],[24,31],[26,27],[26,28],[26,29],[26,30],[26,31],[27,27]];return d.some(([a,b])=>a===x&&b===y)?1:0;});
+const orig=(x,y)=>{if(hueco[y][x])return '#ffffff';if(num[y][x])return '#222';if(anillo[y][x])return '#ffffff';if(grilla[y][x])return '#c8c8c8';return BANDAS[band[y][x]];};
+const blanco=grid(N,(x,y)=>(hueco[y][x]||anillo[y][x])?1:0);
+const hReal=dil(ero(blanco,2),2); // apertura (esquemática, 5×5 en esta escala)
+const sinBanda=grid(N,(x,y)=>(num[y][x]||grilla[y][x]||(anillo[y][x]&&!hReal[y][x]))&&!hReal[y][x]?1:0);
+// relleno: vecino más cercano con banda (búsqueda en anillos crecientes)
+const relleno=grid(N,(x,y)=>{if(!sinBanda[y][x])return null;for(let r=1;r<N;r++){let best=null,bd=1e9;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const a=x+i,b=y+j;if(a<0||b<0||a>=N||b>=N)continue;if(sinBanda[b][a]||hReal[b][a])continue;const d=i*i+j*j;if(d<bd){bd=d;best=band[b][a];}}if(best!==null)return best;}return 0;});
+const pasos=[
+ ['a) Original',(x,y)=>orig(x,y),'Imagen como la exporta el equipo: bandas de color con grilla gris, un número oscuro, el anillo blanco de la pupila y una zona blanca grande sin medición.'],
+ ['b) Etiquetado por banda',(x,y)=>{if(blanco[y][x])return '#ffffff';return (num[y][x]||grilla[y][x])?css('--hueco'):BANDAS[band[y][x]];},'Cada píxel se compara en CIELab con la paleta. Los que no se parecen a ninguna banda (grilla y número) quedan marcados como rótulo (rojo). El blanco todavía no se decide.'],
+ ['c) Apertura del blanco',(x,y)=>{if(hReal[y][x])return 'hatch';if(sinBanda[y][x])return css('--hueco');return BANDAS[band[y][x]];},'La apertura conserva solo el blanco grande: es un hueco real sin dato (rayado). El anillo fino no sobrevive, así que pasa a ser rótulo (rojo) junto con la grilla y el número.'],
+ ['d) Relleno con la banda vecina',(x,y)=>{if(hReal[y][x])return 'hatch';if(sinBanda[y][x])return BANDAS[relleno[y][x]];return BANDAS[band[y][x]];},'Transformada de distancia: cada píxel rojo toma la banda del píxel con dato más cercano. Queda solo pseudocolor y el hueco real en blanco.'],
+];
+const bt=document.getElementById('pasos');
+function show(k){draw('c4',N,pasos[k][1],S);document.getElementById('cap4').textContent=pasos[k][2];[...bt.children].forEach((b,i)=>b.classList.toggle('on',i===k));}
+pasos.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>show(i);bt.appendChild(b);});show(0);}
+
+// ---- 4: dilatación ----
+{const N=24;
+const nuc=grid(N,(x,y)=>{if(y<6||y>17)return 0;if(x===7||x===8||x===15||x===16)return 1;const xd=8+(y-6)/11*7;return Math.abs(x-xd)<0.9?1:0;});
+const D1=dil(nuc,1),halo=grid(N,(x,y)=>!nuc[y][x]&&D1[y][x]?1:0);
+draw('c2a',N,(x,y)=>nuc[y][x]?'#222':(halo[y][x]?css('--halo'):null));
+draw('c2b',N,(x,y)=>nuc[y][x]?css('--hueco'):(halo[y][x]?css('--halo'):null));
+function upd(){const k=+document.getElementById('k').value;document.getElementById('kl').textContent=(2*k+1)+'×'+(2*k+1);const M=dil(nuc,k);
+ draw('c2c',N,(x,y)=>M[y][x]?css('--hueco'):(halo[y][x]?css('--halo'):null));
+ draw('c2d',N,(x,y)=>M[y][x]?null:(nuc[y][x]?'#222':(halo[y][x]?css('--halo'):null)));
+ document.getElementById('cap2c').textContent=k===0?'c) Sin dilatar: el halo queda afuera.':`c) Máscara ${2*k+1}×${2*k+1}: cubre el halo.`;}
+document.getElementById('k').addEventListener('input',upd);upd();
+const heat=grid(N,(x,y)=>Math.exp(-(((x-12)**2+(y-12)**2)/(2*5.5**2))));
+function cam(id,M){const g=draw(id,N,(x,y)=>`rgba(220,40,30,${(0.85*heat[y][x]).toFixed(3)})`);for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(nuc[y][x]){g.fillStyle='#222';g.fillRect(x*9+2,y*9+2,5,5);}if(M[y][x]){g.strokeStyle='#111';g.strokeRect(x*9+.5,y*9+.5,8,8);}}let a=0,t=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){t+=heat[y][x];if(M[y][x])a+=heat[y][x];}return a/t;}
+const f0=cam('c3a',nuc),f4=cam('c3b',dil(nuc,4));
+document.getElementById('t3').textContent=`El Grad-CAM sale de una grilla de 7×7 ampliada a 224 px, así que el calor cae alrededor de la letra. En este ejemplo el calor contado sobre el rótulo pasa del ${(100*f0).toFixed(0)} % sin dilatar al ${(100*f4).toFixed(0)} % con 9×9. El área de referencia se mide con la misma máscara, así que la comparación calor/área sigue siendo justa.`;}
+</script>
+</body>
+</html>
