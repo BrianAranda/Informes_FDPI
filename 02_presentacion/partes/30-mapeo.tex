@@ -1,0 +1,120 @@
+% LTeX: enabled=false
+% Parte 3: mapeo de pseudocolor
+
+% =====================================================================
+% 3. MAPEO DE PSEUDOCOLOR
+% =====================================================================
+\abrir{3}{Mapeo de pseudocolor}{Mapas Pentacam en la paleta Orbscan, conservando el valor medido}{%
+    \item Cuántas escalas de color usa cada equipo y qué valor tiene cada color.
+    \item Cómo se vincula cada color Pentacam con un color Orbscan.
+    \item Si el modelo clasifica el Pentacam convertido como un Orbscan.}%
+    {3.1,3.2,3.3,3.4,3.5,3.6,3.7}
+
+\begin{diapo}{3.1}{Dos escalas de color en Kaggle}
+    \centering
+    \tarjeta{\includegraphics[width=14.9cm]{0_escalas_pentacam.png}}
+    \tres{Kaggle usa \dest{dos escalas de color} en la paquimetría.}
+         {Se separaron con un \dest{EM} que predice los números impresos.}
+         {La escala B es el \dest{27\,\%} del \textit{Test} y el \dest{7\,\%} del \textit{Train}.}
+\end{diapo}
+
+\begin{diapo}{3.2}{Calibración del color contra el espesor}
+    \centering
+    \tarjeta{\includegraphics[width=14.9cm]{3_escalas_tres.png}}
+    \tres{\orbt{Orbscan}: color contra el espesor del \dest{CSV}.}
+         {\pent{Pentacam}: color contra los \dest{números impresos}.}
+         {Orden de paleta y espesor coinciden: Spearman \dest{0,98} y \dest{0,94}.}
+\end{diapo}
+
+\begin{diapo}{3.3}{Mapeo de colores entre equipos}\framesubtitle{(1 de 2)}
+    \centering
+    \tarjeta{\includegraphics[width=14.9cm]{3_vinculos_todos.png}}\par\vspace{0.1cm}
+    \raggedright\small Cada línea une una banda de la paleta \pent{Pentacam} (izquierda de cada par) con la banda \orbt{Orbscan} que la reemplaza (derecha).
+\end{diapo}
+
+\begin{diapo}{3.3}{Mapeo de colores entre equipos}\framesubtitle{(2 de 2)}
+    \centering\vfill
+    \tarjetacolor{7.4cm}{orb}{\Large Por valor físico\\\normalsize paquimetría}{\large Cada color \pent{Pentacam} se convierte a µm con su calibración y toma la banda \orbt{Orbscan} de ese espesor.\par\vspace{0.25cm}
+        Se puede porque la paquimetría trae \dest{números impresos}. Contra 234 números de \textit{Test} que no se usaron para calibrar, el error medio es de \dest{15,5~µm}.}\hfill
+    \tarjetacolor{7.4cm}{naranja}{\Large Por \textit{pool} de ojos normales\\\normalsize axial y elevaciones}{\large Sin valores de referencia, se vinculan los colores que ocupan el \dest{mismo cuantil} en los ojos normales de cada equipo (igualación de histogramas).\par\vspace{0.25cm}
+        Supone que los normales de los dos conjuntos son iguales. En paquimetría se aparta \dest{41~µm} del mapeo físico: en los otros mapas es \dest{ilustrativo}.}
+    \vfill
+\end{diapo}
+
+\begin{diapo}{3.4}{Pentacam al formato común}\framesubtitle{(1 de 2)}
+    \centering
+    \paso{4.5cm}{map_1}{1}{Original}{Bandas de la paleta Pentacam, la línea de progresión y el número impreso.}\hspace{0.15cm}\flechapaso\hspace{0.15cm}
+    \paso{4.5cm}{map_2}{2}{Etiquetado por banda}{Cada píxel toma la banda más cercana en CIELab ($\Delta E \le 10$). El recuadro queda sin banda.}\hspace{0.15cm}\flechapaso\hspace{0.15cm}
+    \paso{4.5cm}{map_3}{3}{Mediana $5 \times 5$}{Lo que no es una banda plana (bordes de líneas y texto) también pasa a rótulo.}
+    \par\vspace{0.1cm}\raggedright
+    {\scriptsize\textcolor{magenta}{$\blacksquare$} Magenta: píxel sin banda de la paleta, tratado como rótulo.\par}
+\end{diapo}
+
+\begin{diapo}{3.4}{Pentacam al formato común}\framesubtitle{(2 de 2)}
+    \centering
+    \paso{4.5cm}{map_3}{3}{Mediana $5 \times 5$}{Punto de partida: la línea, el recuadro y el número marcados como rótulo.}\hspace{0.15cm}\flechapaso\hspace{0.15cm}
+    \paso{4.5cm}{map_4}{4}{Relleno por vecindad}{Con la transformada de distancia, cada píxel magenta toma la banda del píxel con dato más cercano.}\hspace{0.15cm}\flechapaso\hspace{0.15cm}
+    \paso{4.5cm}{map_5}{5}{Paleta Orbscan}{Cada banda se pinta con su banda Orbscan vinculada. Se escala a 54~px/mm y se espeja si es OS.}
+    \par\vspace{0.1cm}\raggedright
+    {\scriptsize Punto débil: el tramo verde de la línea tiene un color de la paleta, pasa como dato y queda azul en el mapa convertido.\par}
+\end{diapo}
+
+\begin{diapo}{3.5}{Formato común de los dos equipos}
+    \centering
+    \tarjeta{\includegraphics[height=5.6cm]{3_comparacion_formato_comun.png}}
+    \tres{Mismo formato: paleta \orbt{Orbscan}, ojo \dest{derecho}, \dest{9~mm}, sin marcas.}
+         {Ya no se distingue OD de OS: AUC \dest{0,47 a 0,54} (0,5 es azar).}
+         {El espesor mínimo convertido difiere \dest{20,1~µm} del impreso (escala A).}
+\end{diapo}
+
+\begin{diapo}{3.6}{Validación con el modelo}
+    \centering
+    \matrizconf{10}{0}{1}{9}{Orbscan\\original\\AUC 1,00}\hspace{0.3cm}%
+    \matrizconf{10}{0}{6}{4}{Orbscan\\limpio\\AUC 0,77}\hspace{0.7cm}%
+    \matrizconf{3}{7}{4}{6}{Pentacam\\crudo\\AUC 0,45}\hspace{0.3cm}%
+    \matrizconf{4}{6}{3}{7}{Pentacam\\sin rótulos\\AUC 0,59}\hspace{0.3cm}%
+    \matrizconf{10}{0}{9}{1}{Pentacam\\convertido\\AUC 0,29}\par
+    {\scriptsize\color{gris}Modelo del PFI, 10 normales y 10 queratoconos por matriz, $\tau = 0{,}641$. Filas: clase real; columnas: predicha.\par}
+    \tres{El PFI falla ya con el \orbt{Orbscan} limpio: depende de la grilla, los anillos y los números.}
+         {Una última capa reentrenada en el formato limpio da AUC \dest{1,00} en Orbscan, pero ve normales a los 20 \pent{Pentacam}.}
+         {Con 20 casos, el intervalo del AUC tiene un ancho de \dest{0,24 a 0,52}.}
+\end{diapo}
+
+\begin{diapo}{3.7}{Por qué falla}
+    \centering
+    \begin{tikzpicture}[x=0.54cm, y=0.47cm]
+        \draw[gris] (0, 0) -- (20, 0);
+        \foreach \t in {0, 5, 10, 15, 20} {\draw[gris] (\t, 0) -- (\t, -0.12); \node[font=\scriptsize, gris, below] at (\t, -0.1) {\t};}
+        \node[font=\scriptsize, gris] at (10, -1.5) {posición media de la banda en los 3~mm centrales};
+        \foreach \y/\m in {6.6/Elevación anterior, 4.9/Axial, 3.2/Paquimetría, 1.5/Elevación posterior}
+            {\node[anchor=east, font=\footnotesize] at (-0.3, \y) {\m};}
+        \pesa{6.9}{15.7}{9.4}{orb}   \pesa{6.3}{18.0}{17.4}{pen}
+        \pesa{5.2}{14.5}{4.5}{orb}   \pesa{4.6}{9.6}{7.7}{pen}
+        \pesa{3.5}{11.0}{7.9}{orb}   \pesa{2.9}{11.0}{8.6}{pen}
+        \pesa{1.8}{15.6}{9.2}{orb}   \pesa{1.2}{17.0}{15.5}{pen}
+        \node[anchor=west, font=\scriptsize] at (0, 7.9) {\textcolor{orb}{\rule[0.5ex]{0.5cm}{2pt}} Orbscan};
+        \node[anchor=west, font=\scriptsize] at (4.2, 7.9) {\textcolor{pen}{\rule[0.5ex]{0.5cm}{2pt}} Pentacam convertido};
+        \filldraw[fill=white, draw=tinta, thick] (14.2, 7.9) circle (3.2pt);
+        \node[anchor=west, font=\scriptsize] at (14.4, 7.9) {normal};
+        \fill[rojo] (17.9, 7.9) circle (3.2pt);
+        \node[anchor=west, font=\scriptsize] at (18.1, 7.9) {queratocono};
+    \end{tikzpicture}
+    \tres{En el \orbt{Orbscan}, el queratocono baja de \dest{6 a 10 bandas} en axial y elevaciones.}
+         {Convertido por \textit{pool}, el \pent{Pentacam} baja \dest{menos de 2}: queda en las bandas de un normal.}
+         {Solo la paquimetría, con mapeo físico, separa parecido en los dos (\dest{3,1 y 2,4}).}
+\end{diapo}
+
+\begin{sintesis}{de los resultados de mapeo}
+    \centering\normalsize
+    \begin{tablasintesis}{colspec = {Q[l, 8cm] Q[l, 6cm]}}
+        Qué se mide & Resultado \\
+        Calibración Orbscan (Spearman) & 0,98, paso de 21~µm \\
+        Calibración Pentacam (Spearman) & 0,94 escala A, 0,93 escala B \\
+        Error del mapeo físico (\textit{Test}) & 15,5~µm \\
+        \textit{Pool} contra valor físico & 41~µm de diferencia \\
+        Espesor mínimo convertido & 20,1~µm (A), 16,1~µm (B) \\
+        Lateralidad en formato común & AUC 0,47 a 0,54 (Orbscan) \\
+        Pentacam convertido: PFI y capa reentrenada & AUC 0,29 y 0,62 \\
+    \end{tablasintesis}\par\vspace{0.25cm}
+    \raggedright La paquimetría convertida conserva el espesor; el axial y las elevaciones quedan como conversión ilustrativa, y ningún modelo clasifica el Pentacam convertido como un Orbscan.
+\end{sintesis}

@@ -1,0 +1,22 @@
+% LTeX: enabled=false
+% =====================================================================
+% Presentación del trabajo final de FPDI [IC-527]
+% Compilar desde esta carpeta con "latexmk" (genera Presentacion.pdf).
+% =====================================================================
+\documentclass[aspectratio=169, 11pt]{beamer}
+\input{config/estilo}
+
+\begin{document}
+
+\caratula
+\input{partes/01-indice}
+\input{partes/10-adquisicion}
+\input{partes/20-rotulado}
+\input{partes/30-mapeo}
+
+% Cierre: temas de la materia, preguntas y agradecimientos
+\gdef\numdiapo{}\gdef\seccnum{}\gdef\listasub{}
+\input{partes/90-temas}
+\input{partes/95-cierre}
+
+\end{document}

@@ -1,0 +1,226 @@
+% LTeX: enabled=false
+% =====================================================================
+% Estilo de la presentación, con la estética del artefacto de Lucas
+% (fondo crema, aperturas y síntesis en azul noche, numeración naranja, sin serifa).
+% =====================================================================
+% Idioma y codificación
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-nodecimaldot, es-noshorthands, es-tabla]{babel}
+
+% Tipografía sin serifa, como el artefacto
+\usepackage[sfdefault]{FiraSans}
+\usepackage{amsmath, amssymb}
+
+\usepackage{tabularray}
+\usepackage{tikz}
+\usetikzlibrary{positioning, calc, arrows.meta, decorations.pathreplacing, babel}
+\usepackage{appendixnumberbeamer}
+
+% Figuras: las de la presentación, las del informe y las del análisis
+\graphicspath{{img/}{../01_informe_explicativo/img/tf/}%
+    {../01_informe_explicativo/img/tf/modelo_entrenado_con_rotulos/}{../docs/figuras/}}
+
+% ---------------------------------------------------------------------
+% Colores del artefacto
+% ---------------------------------------------------------------------
+\definecolor{crema}{HTML}{F4F0E8}     % fondo de las diapositivas
+\definecolor{noche}{HTML}{1B2433}     % aperturas y síntesis
+\definecolor{noche2}{HTML}{2A3547}    % filas de tabla sobre fondo oscuro
+\definecolor{tinta}{HTML}{1E2A3A}     % títulos
+\definecolor{texto}{HTML}{3B4452}     % texto corrido
+\definecolor{gris}{HTML}{8A8F98}
+\definecolor{borde}{HTML}{E2DCD0}
+\definecolor{naranja}{HTML}{D2642A}   % numeración y acentos
+\definecolor{orb}{HTML}{2B6CB0}       % Orbscan
+\definecolor{pen}{HTML}{2F8F46}       % Pentacam
+\definecolor{rojo}{HTML}{B03A2E}
+\colorlet{azul}{orb}                  % para partes/90-temas.tex
+
+% ---------------------------------------------------------------------
+% Beamer
+% ---------------------------------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=crema}
+\setbeamercolor{normal text}{fg=texto}
+\setbeamercolor{structure}{fg=naranja}
+\setbeamercolor{frametitle}{fg=tinta}
+\setbeamerfont{frametitle}{size=\LARGE, series=\bfseries}
+\setbeamertemplate{itemize items}{\textcolor{texto}{\textbullet}}
+\setbeamertemplate{enumerate items}{\textcolor{naranja}{\bfseries\insertenumlabel.}}
+\setbeamersize{text margin left=0.45cm, text margin right=0.45cm}
+\setlength{\leftmargini}{1.1em}
+
+% Pie: igual que el artefacto
+\setbeamertemplate{footline}{%
+    \leavevmode\hbox to \paperwidth{\hspace*{0.45cm}{\tiny\color{gris}Trabajo Final FPDI 2026}\hfill
+        {\tiny\color{gris}\insertframenumber}\hspace*{0.45cm}}\vspace*{0.12cm}}
+
+% Número de la diapositiva (1.1, 2.3...). Lo fija el entorno diapo
+\gdef\numdiapo{}
+\gdef\seccnum{}\gdef\secctit{}\gdef\listasub{}
+
+% Título por defecto: número en naranja y título en tinta
+\setbeamertemplate{frametitle}{%
+    \vspace*{0.1cm}{\usebeamerfont{frametitle}%
+    \ifx\numdiapo\empty\else\textcolor{naranja}{\numdiapo}\enspace\fi
+    \textcolor{tinta}{\insertframetitle}}%
+    \ifx\insertframesubtitle\empty\else{\enspace\normalsize\color{gris}\insertframesubtitle}\fi\par}
+
+% Diapositiva numerada: \begin{diapo}{1.2}{Título}[subtítulo] ... \end{diapo}
+\newenvironment{diapo}[2]{\gdef\numdiapo{#1}\begin{frame}[environment=diapo]{#2}}{\end{frame}}
+
+% Síntesis de una parte, sobre fondo crema: \begin{sintesis}{resto del título} ... \end{sintesis}
+\newenvironment{sintesis}[1]{%
+    \gdef\numdiapo{}%
+    \begin{frame}[environment=sintesis]{\textcolor{naranja}{Síntesis}\ \textcolor{tinta}{#1}}}{\end{frame}}
+
+% ---------------------------------------------------------------------
+% Piezas de contenido
+% ---------------------------------------------------------------------
+\newcommand{\orbt}[1]{\textcolor{orb}{\bfseries #1}}   % palabra Orbscan resaltada
+\newcommand{\pent}[1]{\textcolor{pen}{\bfseries #1}}   % palabra Pentacam resaltada
+\newcommand{\dest}[1]{\textcolor{tinta}{\bfseries #1}} % dato destacado
+
+% Tarjeta blanca para figuras
+\newcommand{\tarjeta}[1]{{\setlength{\fboxsep}{2pt}\fcolorbox{borde}{white}{#1}}}
+
+% Tres puntos en columnas debajo de la figura
+\newcommand{\punto}[1]{\begin{itemize}\item #1\end{itemize}}
+\newcommand{\tres}[3]{\par\vspace{0.06cm}{\small
+    \begin{columns}[T, totalwidth=\textwidth]
+        \column{0.32\textwidth}\punto{#1}
+        \column{0.32\textwidth}\punto{#2}
+        \column{0.32\textwidth}\punto{#3}
+    \end{columns}}}
+
+% Figura a la izquierda y puntos a la derecha: #1 figura, #2 ítems
+\newcommand{\figlado}[2]{%
+    \begin{columns}[c, totalwidth=\textwidth]
+        \column{0.65\textwidth}\centering #1
+        \column{0.33\textwidth}\small\begin{itemize}\setlength{\itemsep}{4pt}#2\end{itemize}
+    \end{columns}}
+
+% Tarjeta con borde superior de color (dos enfoques lado a lado)
+\newcommand{\tarjetacolor}[4]{% #1 ancho, #2 color, #3 título, #4 texto
+    \begin{tikzpicture}[baseline=(t.north)]
+        \node[fill=white, draw=borde, text width=#1-12pt, inner sep=6pt, align=left, anchor=north west] (t)
+            {{\small\bfseries\color{tinta}#3}\par\vspace{2pt}{\scriptsize #4}};
+        \draw[#2, line width=2pt] (t.north west) -- (t.north east);
+    \end{tikzpicture}}
+
+% Paso numerado con imagen (como las diapositivas 3.d del artefacto)
+\newlength{\anchopaso}
+\newcommand{\paso}[5]{% #1 ancho, #2 imagen, #3 número, #4 título, #5 texto
+    \global\setlength{\anchopaso}{#1}\begin{minipage}[t]{#1}\centering
+        \includegraphics[width=\linewidth]{#2}\par\vspace{2pt}
+        {\large\bfseries\color{naranja}#3}\par
+        {\small\bfseries\color{tinta}#4}\par\vspace{1pt}
+        {\scriptsize #5\par}
+    \end{minipage}}
+\newcommand{\flechapaso}{\raisebox{0.47\anchopaso}{\tikz\draw[-{Stealth[length=2mm]}, gris, thick] (0, 0) -- (0.35, 0);}}
+
+% Renglones del índice
+\newcommand{\indsec}[2]{{\Large\bfseries\color{naranja}#1}\enspace{\large\bfseries\color{tinta}#2}\par\vspace{0.15cm}}
+\newcommand{\indsub}[2]{{\small\color{naranja}#1}\enspace{\small #2}\par\vspace{0.06cm}}
+
+% Matriz de confusión: aciertos en azul noche y errores en rojo
+\newcommand{\celdaconf}[4]{%
+    \pgfmathtruncatemacro{\tono}{min(100, 10*#3)}%
+    \fill[#4!\tono!white] (#1, #2) rectangle ++(1, 1);
+    \ifnum\tono>60 \node[white, font=\Large\bfseries] at (#1+0.5, #2+0.5) {#3};%
+    \else \node[font=\Large\bfseries, text=tinta] at (#1+0.5, #2+0.5) {#3};\fi}
+\newcommand{\matrizconf}[5]{%
+    \begin{tikzpicture}[x=1.02cm, y=1.02cm, baseline=(base)]
+        \celdaconf{0}{1}{#1}{orb}\celdaconf{1}{1}{#2}{rojo}%
+        \celdaconf{0}{0}{#3}{rojo}\celdaconf{1}{0}{#4}{orb}
+        \draw[borde] (0, 0) rectangle (2, 2) (1, 0) -- (1, 2) (0, 1) -- (2, 1);
+        \node[font=\scriptsize, anchor=east] at (0, 1.5) {N};
+        \node[font=\scriptsize, anchor=east] at (0, 0.5) {QC};
+        \node[font=\scriptsize] at (0.5, -0.22) {N};
+        \node[font=\scriptsize] at (1.5, -0.22) {QC};
+        \node[font=\footnotesize, align=center, anchor=north] (base) at (1, -0.38) {#5};
+    \end{tikzpicture}}
+
+% Barra de una clase en el gráfico de bandas: y, normal, QC, color
+\newcommand{\pesa}[4]{%
+    \draw[#4, line width=2.4pt] (#3, #1) -- (#2, #1);
+    \fill[rojo] (#3, #1) circle (3.4pt);
+    \filldraw[fill=white, draw=#4, very thick] (#2, #1) circle (3.4pt);}
+
+\newcommand{\veredicto}[2]{\fcolorbox{#1}{#1!10}{\textcolor{#1}{\textbf{#2}}}}
+
+% Tabla clara: encabezado tinta y líneas suaves
+\NewTblrEnviron{tabla}
+\SetTblrOuter[tabla]{halign=c}
+\SetTblrInner[tabla]{row{1} = {bg=tinta, fg=white, font=\bfseries}, hlines = {borde}, rowsep = 1.5pt,
+                     rows = {bg=white}, row{1} = {bg=tinta}}
+
+% Tabla de las síntesis: como la clara, con más aire entre filas
+\NewTblrEnviron{tablasintesis}
+\SetTblrOuter[tablasintesis]{halign=c}
+\SetTblrInner[tablasintesis]{rows = {bg=white}, row{1} = {bg=tinta, fg=white, font=\bfseries},
+                             hlines = {borde}, rowsep = 2.5pt, colsep = 6pt}
+
+% Datos de la portada
+\title{Mapas corneales Orbscan y Pentacam}
+\subtitle{Adquisición, rótulos y mapeo de pseudocolor}
+\author{Aranda - Dutra - Klopsztein - Wlodeck}
+\date{Oberá, Misiones - 3 de diciembre de 2026}
+
+% ---------------------------------------------------------------------
+% Diapositivas oscuras (carátula, aperturas de sección y cierre)
+% ---------------------------------------------------------------------
+\newcommand{\fondooscuro}{\setbeamercolor{background canvas}{bg=noche}%
+    \setbeamercolor{normal text}{fg=white}\usebeamercolor[fg]{normal text}}
+
+% Carátula: logos a los dos lados, título a todo el ancho y datos en tres columnas
+\newcommand{\caratula}{{\fondooscuro
+\begin{frame}[plain, t]
+    \vspace*{0.3cm}
+    \includegraphics[height=1.55cm]{logo_unam_blanco.png}\hfill\includegraphics[height=1.55cm]{logo_fi_unam_blanco.png}\par
+    \vfill
+    {\color{naranja}\resizebox{\textwidth}{!}{\bfseries TRABAJO FINAL\enspace·\enspace FUNDAMENTOS DEL PROCESAMIENTO DIGITAL DE IMÁGENES [IC-527]}\par}\vspace{0.25cm}
+    {\color{white}\resizebox{\textwidth}{!}{\bfseries\inserttitle}\par}\vspace{0.25cm}
+    {\Large\color{gris}\insertsubtitle\par}
+    \vfill
+    \begin{columns}[T, totalwidth=\textwidth]
+        \column{0.34\textwidth}
+            {\footnotesize\bfseries\color{naranja}INTEGRANTES\par}\vspace{2pt}
+            {Aranda, Brian Ezequiel\\ Dutra, Lucas Ignacio\\ Klopsztein, Leonel Agustin\\ Wlodeck, Fabricio Joaquín\par}
+        \column{0.27\textwidth}
+            {\footnotesize\bfseries\color{naranja}DOCENTES\par}\vspace{2pt}
+            {Ing. Moya, Sergio Eduar\\ Ing. Skrauba, Axel\par}
+        \column{0.37\textwidth}
+            {\footnotesize\bfseries\color{naranja}LUGAR Y FECHA\par}\vspace{2pt}
+            {Facultad de Ingeniería, UNaM\\ Oberá, Misiones\\ 3 de diciembre de 2026\par}
+    \end{columns}
+    \vspace*{0.35cm}
+\end{frame}}}
+
+% Apertura de sección: \abrir{n}{título}{subtítulo}{ítems de qué se analiza}{subsecciones}
+\newcommand{\abrir}[5]{{\gdef\numdiapo{}\gdef\seccnum{#1}\gdef\secctit{#2}\gdef\listasub{#5}\fondooscuro
+\begin{frame}[plain]
+    \vspace{0.9cm}
+    {\footnotesize\bfseries\color{naranja}TRABAJO FINAL, PARTE #1\par}\vspace{0.2cm}
+    {\fontsize{36}{40}\selectfont\bfseries\color{white}#2\par}\vspace{0.2cm}
+    {\large\color{gris}#3\par}\vspace{0.8cm}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \column{0.62\textwidth}
+            {\scriptsize\bfseries\color{naranja}QUÉ SE ANALIZA\par}\vspace{3pt}
+            \setbeamertemplate{itemize items}{\textcolor{naranja}{\textbullet}}
+            \begin{itemize}\setlength{\itemsep}{3pt}\color{white!85!noche}\small #4\end{itemize}
+        \column{0.34\textwidth}
+            {\scriptsize\bfseries\color{naranja}SUBSECCIONES\par}\vspace{3pt}
+            {\small\color{gris}\raggedright\foreach \s [count=\i] in {#5}{\ifnum\i>1{} · \fi\s}\par}
+    \end{columns}
+\end{frame}}}
+
+% Cierre
+\newcommand{\finalgracias}{{\fondooscuro
+\begin{frame}[plain]
+    \centering\vfill
+    {\fontsize{36}{40}\selectfont\bfseries\color{white}¡Gracias!\par}\vspace{0.3cm}
+    {\large\color{gris}\inserttitle\par}\vfill
+    \includegraphics[height=0.9cm]{logo_unam_blanco.png}\hspace{0.4cm}\includegraphics[height=0.9cm]{logo_fi_unam_blanco.png}\par\vspace{0.3cm}
+\end{frame}}}

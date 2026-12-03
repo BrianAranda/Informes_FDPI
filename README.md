@@ -12,4 +12,4 @@ Esta plantilla está hecha para desarrollar los trabajos prácticos correspondie
 | `code/` | Código y Jupyter de cada trabajo (ver `code/README.md`) |
 | `docs/` | Plan de trabajo y figuras del análisis |
 
-* Antes de entregar el trabajo final actualizar la fecha dentro de `01_informe_explicativo/partes/titulo.tex` y de `02_presentacion/config/datos.tex`.
+* Antes de entregar el trabajo final actualizar la fecha dentro de `01_informe_explicativo/partes/titulo.tex` y de `02_presentacion/config/estilo.tex` (al final, en `\date`).

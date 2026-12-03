@@ -1,0 +1,132 @@
+% LTeX: enabled=false
+% Parte 2: rotulado
+
+% =====================================================================
+% 2. ROTULADO
+% =====================================================================
+\abrir{2}{Rotulado}{Qué marcas dibuja cada equipo sobre el mapa y por qué sacarlas}{%
+    \item Qué es un rótulo y cuáles dibuja cada \textit{software}.
+    \item Si el modelo los usa para decidir: hipótesis de sesgo y evidencia.
+    \item Cómo detectarlos y sacarlos solos, y qué cambia en el modelo sin ellos.}%
+    {2.1,2.2,2.3,2.4,2.5}
+
+\begin{diapo}{2.1}{Qué son los rótulos y por qué sacarlos}\framesubtitle{(1 de 2)}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \column{0.46\textwidth}
+            \centering\tarjeta{\includegraphics[height=6.7cm]{2_rotulos.png}}
+        \column{0.52\textwidth}
+            \small Un \dest{rótulo} es todo lo que el \textit{software} dibuja sobre el mapa y \dest{no es medición}: los grados del borde, OD/OS, N/T, la lupa, la grilla y los números.\par\vspace{0.3cm}
+            \begin{enumerate}\setlength{\itemsep}{6pt}
+                \item \dest{Hipótesis de sesgo.} La red no distingue el dato del rótulo y puede tomar un \dest{atajo}: N/T delata el ojo y los grados no dicen nada de la córnea.
+                \item \dest{Estructura homogénea.} Cada equipo dibuja marcas distintas. Se deja \dest{solo el mapa de pseudocolor}, para después pasar la paleta \pent{Pentacam} a la \orbt{Orbscan} (parte 3).
+            \end{enumerate}
+    \end{columns}
+\end{diapo}
+
+\begin{diapo}{2.1}{Qué son los rótulos y por qué sacarlos}\framesubtitle{(2 de 2)}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \column{0.49\textwidth}
+            \centering
+            \tarjeta{\includegraphics[width=3.55cm]{gc_nt_original.png}\hspace{3pt}%
+                     \includegraphics[width=3.55cm]{gc_nt_ft.png}}\par\vspace{3pt}
+            {\scriptsize\color{gris}Mapa \hspace{2.9cm} Grad-CAM\par}\vspace{2pt}
+            \small\raggedright Ojo sano, elevación posterior. El modelo \dest{acierta} ($P(\text{QC}) = 0{,}00$), pero el calor cae sobre la \dest{letra N/T} de la esquina.
+        \column{0.49\textwidth}
+            \centering
+            \tarjeta{\includegraphics[width=3.55cm]{gc_borde_original.png}\hspace{3pt}%
+                     \includegraphics[width=3.55cm]{gc_borde_calor.png}}\par\vspace{3pt}
+            {\scriptsize\color{gris}Mapa \hspace{2.9cm} Grad-CAM\par}\vspace{2pt}
+            \small\raggedright Paquimetría Orbscan. El calor cae sobre el \dest{borde}: ejes y \dest{valores en grados}, que no dicen nada de la córnea.
+    \end{columns}
+    \vfill
+    {\scriptsize\color{gris}Grad-CAM marca en rojo las zonas que más empujan la decisión. Izquierda: MobileNetV2 ajustada (CFNHV\_OS, \textit{fold} 1).\par}
+\end{diapo}
+
+\begin{diapo}{2.2}{Detección automática de rótulos}\framesubtitle{(1 de 2): Orbscan}
+    \small El texto y las marcas son \dest{oscuros y sin color}, y la paleta siempre tiene color. En \dest{CIELab} eso se separa solo: $L^*$ es la luminancia y el croma $\sqrt{a^{*2} + b^{*2}}$ es cuánto color tiene el píxel.\par\vspace{0.15cm}
+    \centering
+    \paso{3.4cm}{rot_orb_1}{1}{Geometría}{Círculo de 9~mm. La grilla azul de 1~mm da los px/mm.}\flechapaso
+    \paso{3.4cm}{rot_orb_2}{2}{Umbral en CIELab}{Texto: $L^* < 60$ y croma $< 18$.}\flechapaso
+    \paso{3.4cm}{rot_orb_3}{3}{Componentes conexas}{Fuera del círculo, clasificadas por posición: \textcolor{rojo}{grados}, \textcolor{orb}{N/T}.}\flechapaso
+    \paso{3.4cm}{rot_orb_4}{4}{Eliminación}{Blanco fuera de 9~mm, sin \textit{inpainting} ni espejado.}
+\end{diapo}
+
+\begin{diapo}{2.2}{Detección automática de rótulos}\framesubtitle{(2 de 2): Pentacam}
+    \small El Pentacam no tiene grilla: el disco con dato se segmenta por \dest{saturación} (HSV), se cierra con \dest{morfología} y se le ajusta un círculo por mínimos cuadrados.\par\vspace{0.15cm}
+    \centering
+    \paso{3.4cm}{rot_kag_1}{1}{Geometría}{Saturación $> 60$, cierre $5 \times 5$ y círculo ajustado.}\flechapaso
+    \paso{3.4cm}{rot_kag_2}{2}{Umbral en CIELab}{El mismo umbral: $L^* < 60$ y croma $< 18$.}\flechapaso
+    \paso{3.4cm}{rot_kag_3}{3}{Componentes conexas}{\textcolor{naranja}{OD/OS}, \textcolor{pen}{lupa}, \textcolor{orb}{N/T} y \textcolor{rojo}{grados}, por posición.}\flechapaso
+    \paso{3.4cm}{rot_kag_4}{4}{Eliminación}{Blanco fuera de 9~mm; los números internos quedan.}\vspace{-0.1cm}
+    \par\vspace{0.1cm}\raggedright
+    {\scriptsize Control en 800 imágenes: detecta el 100\,\% de N/T, OD/OS y lupa (salvo el Sag\_A), no deja píxeles de rótulo y pierde el 4,6\,\% del dato Orbscan y el 0,7\,\% del Pentacam.\par}
+\end{diapo}
+
+\begin{diapo}{2.3}{Antes y después}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \column{0.49\textwidth}
+            \centering{\bfseries\color{orb}Orbscan}\par\vspace{2pt}
+            \tarjeta{\includegraphics[width=\dimexpr\linewidth-5pt]{2_antes_despues_orbscan.pdf}}
+        \column{0.49\textwidth}
+            \centering{\bfseries\color{pen}Pentacam}\par\vspace{2pt}
+            \tarjeta{\includegraphics[width=\dimexpr\linewidth-5pt]{2_antes_despues_pentacam.pdf}}
+    \end{columns}
+    \par\vspace{0.15cm}{\small Arriba el mapa original y abajo el limpio: queda solo el pseudocolor dentro del círculo de 9~mm.\par}
+\end{diapo}
+
+\begin{diapo}{2.4}{Prueba de oclusión con el modelo}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \column{0.5\textwidth}
+            \centering\tarjeta{\includegraphics[height=5.5cm]{2_gradcam_orbscan.pdf}}\par
+            {\scriptsize\color{gris}Arriba el mapa; abajo el Grad-CAM y $p$ antes $\to$ después de borrar los grados\par}
+        \column{0.48\textwidth}
+            \setlength{\fboxsep}{6pt}
+            \fcolorbox{naranja}{white}{\parbox{\dimexpr\linewidth-14pt}{\small
+                \dest{Qué es.} Se tapa con blanco una zona de la imagen y se le vuelve a preguntar al modelo. Si la probabilidad cambia, el modelo \dest{estaba mirando esa zona}.}}\par\vspace{0.2cm}
+            \centering\scriptsize
+            \begin{tabla}{colspec = {Q[l, 1.7cm] Q[c, 1.6cm] Q[c, 1.8cm]}, rowsep = 0.8pt, colsep = 4pt}
+                Cambios de clase & Sin grados & Fuera de 9~mm \\
+                Anterior & 1 & 0 \\
+                Axial & 2 & 1 \\
+                Paquimetría & \textbf{4} & \textbf{3} \\
+                Posterior & 0 & 2 \\
+                Fusión de los 4 & 0 & 0 \\
+            \end{tabla}\par\vspace{0.1cm}
+            \raggedright{\scriptsize Modelo del PFI (ResNet50), 20 ojos de prueba. En la paquimetría el máximo del calor cae fuera del círculo en 7 de 20 ojos.\par}
+    \end{columns}
+\end{diapo}
+
+\begin{diapo}{2.5}{La paquimetría sin rótulos}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \column{0.57\textwidth}
+            \centering
+            {\color{naranja}\fontsize{30}{32}\selectfont\bfseries 0,78 $\to$ 0,86}\par
+            {\small AUC de la paquimetría al sacar los rótulos\par}\vspace{0.15cm}
+            {\color{tinta}\Large\bfseries 15 $\to$ 17 de 20}\enspace{\small ojos bien clasificados}\par\vspace{0.3cm}
+            \scriptsize
+            \begin{tabla}{colspec = {Q[l, 2cm] Q[c, 1.6cm] Q[c, 1.6cm]}, rowsep = 0.8pt, colsep = 3pt}
+                Mapa & Con rótulos & Limpio \\
+                Elev. anterior & 0,98 (18) & 0,98 (18) \\
+                Axial & 0,99 (19) & 0,90 (11) \\
+                Paquimetría & 0,78 (15) & \textbf{0,86 (17)} \\
+            \end{tabla}\par\vspace{0.1cm}
+            \raggedright{\scriptsize AUC y aciertos de un ConvNeXt-Tiny \dest{entrenado con los rótulos visibles} ($\tau = 0{,}5$), en los mismos 20 ojos. El axial cae: ese modelo dependía de las marcas. Con el modelo del PFI, la paquimetría pasa de 14 a 16 aciertos al borrar los grados.\par}
+        \column{0.41\textwidth}
+            \centering\tarjeta{\includegraphics[height=6.6cm]{pfi_vs_convnext_paquimetria.pdf}}
+    \end{columns}
+\end{diapo}
+
+\begin{sintesis}{de los resultados de rotulado}
+    \centering\small
+    \begin{tablasintesis}{colspec = {Q[l, 8.4cm] Q[l, 4.6cm]}}
+        Qué se midió & Resultado \\
+        Ojo adivinado por los rótulos en imágenes espejadas & AUC 0,98 a 1,00 \\
+        Paquimetrías con el máximo de calor fuera de 9~mm & 7 de 20 \\
+        Predicciones de paquimetría que cambian sin los grados & 4 de 20 \\
+        Cambios en la fusión de los 4 mapas & 0 de 20 \\
+        Rótulos detectados en 800 imágenes & 100\,\% (salvo Sag\_A) \\
+        Dato perdido al limpiar & 4,6\,\% Orbscan y 0,7\,\% Pentacam \\
+        Paquimetría con un modelo entrenado con rótulos & AUC 0,78 $\to$ 0,86 \\
+    \end{tablasintesis}\par\vspace{0.25cm}
+    \raggedright Los grados del borde sesgan la paquimetría. La propuesta los saca sin tocar el dato y deja solo el mapa de pseudocolor.
+\end{sintesis}

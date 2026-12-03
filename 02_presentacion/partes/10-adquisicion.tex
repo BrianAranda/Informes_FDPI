@@ -1,0 +1,140 @@
+% LTeX: enabled=false
+% Parte 1: adquisición
+
+% =====================================================================
+% 1. ADQUISICIÓN
+% =====================================================================
+\abrir{1}{Adquisición}{Análisis de la adquisición de mapas corneales con Orbscan~3 y Pentacam}{%
+    \item Qué enfermedad se busca y cómo se ve en los mapas.
+    \item Cómo mide cada equipo y qué llega al archivo.
+    \item Qué información se pierde en el camino: resolución, bits, color, compresión y cobertura.}%
+    {1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8}
+
+\begin{diapo}{1.1}{El queratocono}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \column{0.5\textwidth}
+            \centering
+            \begin{tikzpicture}[scale=0.82]
+                % córnea normal
+                \fill[orb!15] (-1.4, 0) .. controls (-0.8, 1.1) and (0.8, 1.1) .. (1.4, 0)
+                    -- (1.25, 0) .. controls (0.7, 0.9) and (-0.7, 0.9) .. (-1.25, 0) -- cycle;
+                \draw[orb, thick] (-1.4, 0) .. controls (-0.8, 1.1) and (0.8, 1.1) .. (1.4, 0);
+                \draw[orb, thick] (-1.25, 0) .. controls (-0.7, 0.9) and (0.7, 0.9) .. (1.25, 0);
+                \node[font=\small\bfseries, text=tinta] at (0, -0.35) {Córnea normal};
+                % queratocono
+                \begin{scope}[xshift=3.4cm]
+                    \fill[naranja!20] (-1.4, 0) .. controls (-0.6, 0.7) and (-0.1, 1.6) .. (0.15, 1.45)
+                        .. controls (0.45, 1.3) and (0.9, 0.6) .. (1.4, 0)
+                        -- (1.25, 0) .. controls (0.8, 0.55) and (0.4, 1.2) .. (0.15, 1.36)
+                        .. controls (-0.05, 1.45) and (-0.55, 0.62) .. (-1.25, 0) -- cycle;
+                    \draw[naranja, thick] (-1.4, 0) .. controls (-0.6, 0.7) and (-0.1, 1.6) .. (0.15, 1.45)
+                        .. controls (0.45, 1.3) and (0.9, 0.6) .. (1.4, 0);
+                    \draw[naranja, thick] (-1.25, 0) .. controls (-0.55, 0.62) and (-0.05, 1.45) .. (0.15, 1.36)
+                        .. controls (0.4, 1.2) and (0.8, 0.55) .. (1.25, 0);
+                    \draw[-{Stealth}, gris] (1.0, 1.65) node[right, font=\scriptsize, text=texto, align=left]
+                        {más curva\\y más delgada} -- (0.3, 1.45);
+                    \node[font=\small\bfseries, text=tinta] at (0, -0.35) {Queratocono};
+                \end{scope}
+            \end{tikzpicture}\par\vspace{0.1cm}
+            \raggedright\footnotesize
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item \dest{Qué es.} Una enfermedad que adelgaza la córnea y la deforma en forma de cono.
+                \item \dest{Qué provoca.} Astigmatismo irregular y visión borrosa y distorsionada, que avanza con el tiempo.
+                \item \dest{Cómo se detecta.} Con tomografía corneal: el cono es una zona más curva, más elevada y más delgada.
+            \end{itemize}
+        \column{0.48\textwidth}
+            \centering
+            \tarjeta{\begin{tabular}{@{}c@{\hspace{3pt}}c@{}}
+                \includegraphics[width=2.75cm]{qc_axial.png} & \includegraphics[width=2.75cm]{qc_anterior.png} \\[-1pt]
+                {\scriptsize Axial: curvatura} & {\scriptsize Elevación anterior} \\[2pt]
+                \includegraphics[width=2.75cm]{qc_posterior.png} & \includegraphics[width=2.75cm]{qc_paquimetria.png} \\[-1pt]
+                {\scriptsize Elevación posterior} & {\scriptsize Paquimetría: espesor} \\
+            \end{tabular}}\par\vspace{2pt}
+            {\scriptsize\color{gris}Mapas Orbscan de un ojo con queratocono\par}
+    \end{columns}
+\end{diapo}
+
+\begin{diapo}{1.2}{Principio de medición de cada equipo}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \column{0.61\textwidth}
+            \tarjeta{\includegraphics[width=\dimexpr\linewidth-5pt]{1a_muestreo.png}}
+        \column{0.37\textwidth}
+            \small Los dos son \dest{tomógrafos}: miden la cara anterior, la posterior y el espesor de la córnea, y entregan \dest{los mismos cuatro mapas} por caminos distintos.\par\vspace{0.2cm}
+            \centering\scriptsize
+            \begin{tabla}{colspec = {Q[l, 2cm] Q[c, 1.5cm] Q[c, 1.4cm]}, rowsep = 1pt, colsep = 3pt}
+                Mapa & Orbscan & Pentacam \\
+                Curvatura & Axial & Sag\_A \\
+                Elev. anterior & Anterior & Elv\_A \\
+                Elev. posterior & Posterior & Elv\_P \\
+                Espesor & Pachymetry & CT\_A \\
+            \end{tabla}
+    \end{columns}
+    \tres{\orbt{Orbscan 3}: 40 hendiduras de luz y disco de \dest{Placido}, muestreo \dest{uniforme}.}
+         {\pent{Pentacam}: cámara de \dest{Scheimpflug} que gira y toma 25 o 50 cortes, muestreo \dest{radial}.}
+         {La misma imagen final, con otro principio de medición: no miden los mismos puntos.}
+\end{diapo}
+
+\begin{diapo}{1.3}{Cadena de adquisición y pérdida de información}
+    \centering
+    \tarjeta{\includegraphics[width=12.4cm]{1b_cadena.png}}\par\vspace{0.1cm}
+    \raggedright\small
+    {\color{naranja}\bfseries Pérdida de información:} lo que el archivo ya no deja recuperar del valor medido. El espesor en µm se vuelve una \dest{banda de color}, el mapa se recorta de una pantalla o un informe y, en Kaggle, se comprime en \dest{JPEG}.
+    \tres{El equipo mide en \dest{coma flotante}, pero se recibe una \dest{imagen}.}
+         {Escala de colores, recorte y formato \dest{pierden información}.}
+         {\orbt{Orbscan} en \dest{PNG} sin pérdida, \pent{Pentacam} en \dest{JPEG}.}
+\end{diapo}
+
+\begin{diapo}{1.4}{Resolución espacial}
+    \centering
+    \tarjeta{\includegraphics[height=5.5cm]{1c_resolucion.png}}
+    \tres{\orbt{Orbscan}: \dest{53,8 a 56,0 px/mm}, unos 18~µm por píxel.}
+         {\pent{Pentacam}: \dest{21,8 a 23,9 px/mm}, unos 42 a 46~µm por píxel.}
+         {En el círculo de 9~mm, el Pentacam tiene \dest{6 veces menos} píxeles.}
+\end{diapo}
+
+\begin{diapo}{1.5}{Profundidad de bits efectiva}
+    \centering
+    \tarjeta{\includegraphics[height=5.5cm]{1d_bits.png}}
+    \tres{El archivo reserva \dest{24 bits} por píxel.}
+         {La paleta tiene solo \dest{24 a 40 colores}: de 4,6 a 5,3 bits útiles.}
+         {El resto de los colores son \dest{bordes suavizados} y \dest{ruido JPEG}.}
+\end{diapo}
+
+\begin{diapo}{1.6}{Luminancia de las escalas de color}
+    \centering
+    \tarjeta{\includegraphics[height=5.5cm]{1e_luminancia.png}}
+    \tres{La luminancia \dest{sube y baja} a lo largo de la paleta.}
+         {En gris, espesores distintos dan el \dest{mismo gris}.}
+         {Pares lejanos con igual gris: \dest{2} en \orbt{Orbscan} y \dest{8} en \pent{Pentacam}.}
+\end{diapo}
+
+\begin{diapo}{1.7}{Formato de archivo y compresión}
+    \figlado{\tarjeta{\includegraphics[height=6.6cm]{1f_jpeg.png}}}{%
+        \item \pent{Pentacam} viene en \dest{JPEG de calidad 75}.
+        \item Al recomprimir un Orbscan a calidad 75, el \dest{7,4\,\%} de los píxeles cambia de banda.
+        \item Cada cambio de banda es un \dest{espesor distinto}.
+        \item Conviene exportar en \dest{PNG o PDF}.}
+\end{diapo}
+
+\begin{diapo}{1.8}{Cobertura de la medición}
+    \figlado{\tarjeta{\includegraphics[height=5.65cm]{1g_sin_dato.png}}}{%
+        \item El axial \orbt{Orbscan} no tiene dato en el \dest{36,2\,\%} del círculo de 9~mm.
+        \item Depende del \dest{disco de Placido}, que tapan los párpados.
+        \item \pent{Pentacam} completa el \dest{círculo entero}.
+        \item Marca las zonas dudosas con una \dest{trama de puntos}.}
+\end{diapo}
+
+\begin{sintesis}{de los resultados de adquisición}
+    \centering\normalsize
+    \begin{tablasintesis}{colspec = {Q[l, 4.5cm] Q[l, 4.6cm] Q[l, 4.6cm]},
+                        cell{1}{2} = {fg=orb!60!white}, cell{1}{3} = {fg=pen!60!white}}
+        & Orbscan & Pentacam \\
+        Principio de medición & Hendiduras y disco de Placido & Cámara de Scheimpflug rotatoria \\
+        Formato & PNG de 540 o 560 px & JPEG de 224 px, calidad 75 \\
+        Resolución & 53,8 a 56,0 px/mm & 21,8 a 23,9 px/mm \\
+        Colores únicos (mediana) & 6.382 & 26.824 \\
+        Pares confundibles en gris & 2 & 8 \\
+        Área sin dato en el axial & 36,2\,\% & 0,0\,\% \\
+    \end{tablasintesis}\par\vspace{0.3cm}
+    \raggedright Estas diferencias condicionan las etapas siguientes: el rotulado y el mapeo de pseudocolor.
+\end{sintesis}

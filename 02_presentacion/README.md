@@ -1,29 +1,15 @@
 <!-- LTeX: enabled=false -->
 # Presentación del trabajo final en Beamer
 
-Esta carpeta tiene la presentación del trabajo final: mapas corneales Orbscan y Pentacam (adquisición, rótulos y mapeo de pseudocolor). Sigue la plantilla de la presentación del PFI (colores, pie de página, pelota con el número de tema e índice de contenidos).
-
-## Estado
-
-Todavía no hay `main.tex`. Hay tres variantes en `prototipo/` para que el grupo elija una. La elegida pasa a `partes/` y a `main.tex`, y la carpeta `prototipo/` se puede borrar.
-
-| Variante | Archivo | Idea | Diapositivas |
-|---|---|---|---|
-| A, por partes | `prototipo/prototipo_A_por_partes.tex` | El mismo orden que el informe. Cada parte abre con su pregunta, muestra figuras y tablas, y cierra con una idea clave | 28 |
-| B, preguntas | `prototipo/prototipo_B_preguntas.tex` | Cada tema del índice es una pregunta de `docs/plan.md`. Cada diapositiva abre con una afirmación que la responde, una figura grande y cifras en recuadros | 23 |
-| C, recorrido | `prototipo/prototipo_C_recorrido.tex` | Se sigue la imagen por cinco etapas (Equipo, Archivo, Rótulos, Paleta, Modelo) con una franja fija. Un marcador de las hipótesis H1 y H2 se actualiza, y el mismo diagrama abre con preguntas y cierra con respuestas | 23 |
-
-Las tres tienen la misma portada, un índice de contenidos como el del PFI, las matrices de confusión del modelo del PFI y de la última capa reentrenada, la tabla de temas de la materia antes de las preguntas y el cierre.
+Esta carpeta tiene la presentación del trabajo final: mapas corneales Orbscan y Pentacam (adquisición, rótulos y mapeo de pseudocolor). Usa la estética del artefacto de Lucas: fondo crema, títulos numerados en naranja (1.1, 2.1...), figuras en tarjetas blancas con tres puntos debajo, y carátula, aperturas de sección y cierre en azul noche. Las síntesis van sobre el fondo crema. Las figuras ocupan todo el espacio libre de cada diapositiva, con márgenes de 0,45 cm, porque se proyectan con poco contraste.
 
 ## Compilar
 
-Una variante, desde esta carpeta (dos pasadas, para el total de páginas):
+Desde esta carpeta:
 ```
-pdflatex -output-directory=prototipo/build prototipo/prototipo_A_por_partes.tex
+latexmk
 ```
-El PDF queda en `prototipo/build/`.
-
-Cuando exista `main.tex`, alcanza con `latexmk`, que genera `Presentacion.pdf` y deja los auxiliares en `build/`.
+Genera `Presentacion.pdf` y deja los auxiliares en `build/`.
 
 Criterio: **0 advertencias**. En Beamer, un `Overfull` casi siempre es algo que se sale de la hoja aunque no se note.
 
@@ -31,29 +17,36 @@ Criterio: **0 advertencias**. En Beamer, un `Overfull` casi siempre es algo que 
 
 | Archivo | Contenido |
 |---|---|
-| `config/packages.tex` | Paquetes y rutas de las figuras |
-| `config/formato.tex` | Colores, pie de página, título de cada diapositiva y macros |
-| `config/datos.tex` | Título, autores, institución y fecha de la portada |
-| `config/tikz.tex` | Estilos `caja` y `flecha` para los diagramas |
-| `partes/00-portada.tex` | Portada con los logos de la UNaM y la FI. El índice va en cada variante |
+| `main.tex` | Orden de la presentación |
+| `config/estilo.tex` | Paquetes, colores, pie de página, títulos, macros, carátula, aperturas de sección, cierre y datos de la portada |
+| `partes/01-indice.tex` | Índice con las tres secciones y sus subsecciones |
+| `partes/10-adquisicion.tex` | Parte 1: queratocono, principio de medición, cadena de adquisición, resolución, bits, luminancia, compresión, cobertura y síntesis |
+| `partes/20-rotulado.tex` | Parte 2: qué son los rótulos y por qué sacarlos, detección, antes y después, oclusión, paquimetría y síntesis |
+| `partes/30-mapeo.tex` | Parte 3: escalas, calibración, mapeo, formato común, validación con el modelo, por qué falla y síntesis |
 | `partes/90-temas.tex` | Temas de la materia: los 18 temas del programa y la parte del trabajo donde se aplica cada uno |
-| `partes/99-final.tex` | Preguntas y agradecimientos |
-| `img/` | Logos y recortes de los mapas originales para la diapositiva del problema |
-| `prototipo/` | Variantes descartables de la presentación |
+| `partes/95-cierre.tex` | Preguntas y agradecimientos |
+| `img/` | Logos, mapas de ejemplo, pasos de detección y de mapeo, y recortes de Grad-CAM |
+| `figuras_presentacion.py` | Genera las imágenes de pasos (`rot_*`, `map_*`) y los recortes de Grad-CAM (`gc_*`) en `img/` |
+| `prototipo/` | Variantes viejas A, B y C, descartables |
 | `.latexmkrc` | Salida `Presentacion.pdf`, auxiliares en `build/` |
 
-Las figuras no se copian: se toman de `../01_informe_explicativo/img/tf/` (las del informe) y de `../docs/figuras/` (las del análisis), con `\graphicspath`. Si se regeneran con `code/tf/figuras_tf.py`, la presentación las toma solas.
+Las figuras del informe y del análisis no se copian: se toman de `../01_informe_explicativo/img/tf/` y de `../docs/figuras/` con `\graphicspath`. Si se regeneran con `code/tf/figuras_tf.py`, la presentación las toma solas.
+
+Para regenerar las imágenes de `img/` (los recortes de Grad-CAM necesitan la carpeta con `2.webp`, `3.png` y `4.png`):
+```
+python 02_presentacion/figuras_presentacion.py <carpeta con las imágenes de Grad-CAM>
+```
 
 ## Macros propias
 
-Heredadas del PFI:
-- `\tema{NN}`: número de la pelota de las diapositivas que siguen. El título de la diapositiva es el tema del índice.
-- `\temaindice{NN}{Tema}`: renglón del índice.
-- `\idea{texto}`: caja gris con borde azul para la idea clave.
-- `\linea{ancho}{número}{título}{ítems}`: caja de un próximo paso.
-- Entorno `tabla`: tabla con encabezado azul y líneas horizontales grises.
-
-Propias del trabajo final:
+- Entorno `diapo`: `\begin{diapo}{1.2}{Título} ... \end{diapo}` es una diapositiva con el número en naranja. Para "(1 de 2)" se agrega `\framesubtitle{(1 de 2)}` al principio.
+- Entorno `sintesis`: `\begin{sintesis}{de los resultados de ...}` es la síntesis de una parte, con una tabla `tablasintesis`.
+- `\abrir{n}{título}{subtítulo}{ítems}{subsecciones}`: apertura de sección con lo que se analiza.
+- `\tres{a}{b}{c}`: tres puntos en columnas debajo de una figura. `\figlado{figura}{ítems}`: figura a la izquierda y puntos a la derecha.
+- `\tarjeta{...}`: tarjeta blanca para una figura. `\tarjetacolor{ancho}{color}{título}{texto}`: tarjeta con borde superior de color.
+- `\paso{ancho}{imagen}{número}{título}{texto}` y `\flechapaso`: pasos numerados con imagen.
+- `\orbt{...}`, `\pent{...}` y `\dest{...}`: palabras en el azul de Orbscan, el verde de Pentacam o en negrita.
 - `\matrizconf{VN}{FP}{FN}{VP}{etiqueta}`: matriz de confusión con los aciertos en azul y los errores en rojo. Filas: clase real; columnas: clase predicha.
-- `\veredicto{color}{texto}`: estado de una hipótesis.
-- `\variante{nombre}`: etiqueta roja "PROTOTIPO" de las variantes. No va en la versión final.
+- Entorno `tabla`: tabla con encabezado azul noche y líneas suaves.
+
+Las variantes de `prototipo/` usan el estilo anterior (`config/packages.tex`, `config/formato.tex`, `config/datos.tex`, `config/tikz.tex`, `partes/00-portada.tex` y `partes/99-final.tex`). Si se borra `prototipo/`, esos archivos también se pueden borrar.
