@@ -14,9 +14,9 @@ Estado del TF de FPDI al 29 de noviembre. Entrega y presentación el jueves 3 de
 
 ### Del rotulado
 
-1. **Sacar ejes, OD/OS y N/T no oculta el espejado.** Los números y letras de adentro del mapa quedan invertidos y delatan el ojo (AUC 0,74 a 1,0). La decisión de que el resto de los rótulos "no es relevante" no se sostiene si se espeja.
+1. **Sacar ejes, OD/OS y N/T no oculta el espejado.** Los números y letras de adentro del mapa quedan invertidos y delatan el ojo (AUC 0,74 a 1,0). La decisión de que el resto de los rótulos "no es relevante" no se sostiene si se espeja. En el formato común queda resuelto con `orbscan_limpio`, y sigue abierto solo para el campo completo del Orbscan.
 2. **En el Pentacam queda algo que delata el ojo aunque se saque todo el texto** (AUC 0,73 a 0,77). No se sabe si es anatomía o un resto del procesamiento.
-3. **El formato común no es parejo.** El Pentacam convertido queda limpio y el Orbscan conserva grilla, anillos y números. Esa diferencia ya alcanza para saber de qué equipo viene cada mapa.
+3. ~~**El formato común no es parejo.**~~ Resuelto: el formato común usa `orbscan_limpio`, sin grilla, anillos ni números, igual que el Pentacam convertido. Falta volver a correr el notebook para actualizar las figuras y la tabla de AUC.
 
 ### Del mapeo
 
@@ -38,7 +38,6 @@ Estado del TF de FPDI al 29 de noviembre. Entrega y presentación el jueves 3 de
 
 1. **Discutir con Fabricio las decisiones abiertas**, con `/grill-me` sobre la sección "Para discutir" de resultados.md. Las que más pesan son tres:
    - Qué hacer con el texto interno. Se puede borrar también, no espejar, o aceptarlo porque la lateralidad no está relacionada con la etiqueta.
-   - Si el formato común lleva o no las marcas del Orbscan.
    - Si se recorta a 9 mm o se usa inpainting en el campo completo.
 2. **Decidir cómo se presentan axial y elevaciones**: como conversión ilustrativa con la advertencia del pool, o solo paquimetría.
 3. **Verificar las referencias y los datos de 1a** que se van a citar.

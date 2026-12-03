@@ -90,10 +90,11 @@ Fracción del círculo de 9 mm sin dato (promedio). En el Orbscan, el axial cubr
 
 **Qué es un rótulo.** Todo lo que el software dibuja sobre el mapa o alrededor y que no es la medición, como texto, números, marcas, líneas y símbolos. La tabla completa de qué significa cada uno está en el notebook (sección 2).
 
-**Qué se sacó.** Ejes (grados y marcas del borde), OD/OS y N/T, y después se espejaron los OS a OD.
+**Qué se sacó.** El formato común tiene que ser igual para los dos equipos, así que en él se saca todo lo que no es banda de color: grados y marcas del borde, OD/OS, N/T, grilla, anillos, cruz, diagonales, números y la K. Después se espejan los OS a OD.
 
-- En el Pentacam, todo eso está fuera del círculo de 9 mm. Alcanza con poner en blanco lo de afuera.
-- En el Orbscan hay dos variantes. Recortar el mismo círculo de 9 mm (formato común), o borrar en el campo completo con una plantilla de las posiciones fijas e inpainting de Telea.
+- En el Pentacam, los grados, OD/OS, N/T y la lupa están fuera del círculo de 9 mm y se ponen en blanco. Las marcas de adentro se rellenan con el color de paleta más cercano al convertir.
+- En el Orbscan, la norma es `orbscan_limpio`. Cada píxel toma su banda de color, la grilla, los anillos, los números y las marcas toman la banda vecina, y solo las zonas blancas de más de 0,3 mm quedan como huecos sin dato.
+- Como alternativa para trabajar solo con Orbscan queda el campo completo, donde se borran los grados, las marcas del borde y N/T con una plantilla de posiciones fijas e inpainting de Telea.
 
 ![Rótulos de cada equipo](figuras/2_rotulos.png)
 
@@ -101,16 +102,17 @@ Fracción del círculo de 9 mm sin dato (promedio). En el Orbscan, el axial cubr
 
 **¿Los rótulos delatan el ojo?** Una regresión logística intenta adivinar si una imagen ya espejada era OD u OS (AUC de 0,5 es azar).
 
-| Equipo y mapa | Solo espejado | Sin ejes, OD/OS ni N/T | Formato común | Sin ningún rótulo |
-|---|---|---|---|---|
-| Orbscan, paquimetría | 0,99 | 1,00 | 0,98 | 0,67 |
-| Orbscan, elevación anterior | 0,98 | 1,00 | 0,52 | 0,48 |
-| Pentacam, paquimetría | 1,00 | 0,74 | 0,74 | 0,73 |
-| Pentacam, elevación anterior | 1,00 | 0,96 | 0,96 | 0,77 |
+| Equipo y mapa | Solo espejado | Sin grados, OD/OS ni N/T | Formato común (sin marcas)* |
+|---|---|---|---|
+| Orbscan, paquimetría | 0,99 | 1,00 | 0,67 |
+| Orbscan, elevación anterior | 0,98 | 1,00 | 0,48 |
+| Pentacam, paquimetría | 1,00 | 0,74 | 0,73 |
+| Pentacam, elevación anterior | 1,00 | 0,96 | 0,77 |
 
-- Sacar solo ejes, OD/OS y N/T deja el ojo casi igual de visible. Lo que sigue delatando son los números y las letras internas (la "K" del Orbscan, los valores del Pentacam), que quedan invertidos al espejar.
-- Donde no hay texto interno (elevación Orbscan recortada) el clasificador ya cae al azar.
-- Sacando todo el texto interno, el Pentacam queda en 0,73 a 0,77. Falta ver si eso es anatomía o algún resto del procesamiento.
+\* Valores de la corrida anterior, en la que se rellenaba todo el texto interno sin separar los huecos sin dato. Se actualizan al volver a correr el notebook con `orbscan_limpio`.
+
+- Sacar solo los grados, OD/OS y N/T deja el ojo casi igual de visible. Lo que sigue delatando son los números y las letras internas (la "K" del Orbscan, los valores del Pentacam), que quedan invertidos al espejar.
+- Con el formato común sin marcas, el Orbscan cae a 0,48 a 0,67 y el Pentacam queda en 0,73 a 0,77. Falta ver si eso es anatomía o algún resto del procesamiento.
 - La lateralidad solo es un atajo si está relacionada con la etiqueta. En CornOrb los ojos están balanceados y los dos ojos de un paciente tienen la misma etiqueta, así que el riesgo es bajo. Igual conviene decidirlo con este resultado.
 
 ## 3. Mapeo de pseudocolor Pentacam → Orbscan
@@ -175,7 +177,7 @@ Para axial y elevaciones no hay números en recuadros, así que se igualan las d
 
 ### Formato común
 
-Paleta Orbscan, ojo derecho, círculo de 9 mm, 54 px/mm y fondo blanco. En el Pentacam, los píxeles sin color de paleta (números, círculos, líneas finas) se rellenan con el color etiquetado más cercano. En el Orbscan solo se recorta y se reescala, así que conserva la grilla y los números.
+Paleta Orbscan, ojo derecho, círculo de 9 mm, 54 px/mm y fondo blanco. En el Pentacam, los píxeles sin color de paleta (números, círculos, líneas finas) se rellenan con el color etiquetado más cercano. En el Orbscan se usa `orbscan_limpio`, que saca la grilla, los anillos, los números y las marcas de la misma forma, así que los dos equipos quedan en exactamente el mismo formato.
 
 ![Ejemplos de conversión](figuras/3_ejemplos_conversion.png)
 
@@ -183,8 +185,8 @@ Paleta Orbscan, ojo derecho, círculo de 9 mm, 54 px/mm y fondo blanco. En el Pe
 
 ## Para discutir (con /grill-me)
 
-1. **¿Qué hacemos con el texto interno?** Sacar ejes, OD/OS y N/T no oculta el espejado. ¿Se borran también los números internos, se deja de espejar, o se acepta porque la lateralidad no está relacionada con la etiqueta?
-2. **¿Formato común con o sin marcas?** El Pentacam convertido queda limpio y el Orbscan conserva grilla, anillos y números. Esa diferencia es en sí misma una pista de qué equipo es.
+1. **¿Qué hacemos con el texto interno en el campo completo?** En el formato común ya se saca con `orbscan_limpio`. En el campo completo, sacar los grados, OD/OS y N/T no oculta el espejado. ¿Se borran también los números internos, se deja de espejar, o se acepta porque la lateralidad no está relacionada con la etiqueta?
+2. **~~¿Formato común con o sin marcas?~~ Decidido: sin marcas.** El formato común es común a los dos equipos, así que `orbscan_limpio` es la norma. Con marcas, el Orbscan se distinguía del Pentacam convertido solo por la grilla y los números.
 3. **Recortar a 9 mm o inpainting.** El recorte pierde la periferia del Orbscan (hasta 10 mm). El inpainting inventa colores en la zona de los grados.
 4. **Axial y elevaciones.** El mapeo por pool se aparta 41 µm en paquimetría. ¿Se presentan igual, como ilustrativos, o se intenta leer también sus números impresos (sin recuadro)?
 5. **Las dos escalas de Kaggle.** ¿Se dice en la presentación que Test tiene otra proporción de escalas que Train? Afecta a cualquiera que use ese dataset para entrenar y evaluar.
