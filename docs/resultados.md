@@ -102,17 +102,15 @@ Fracción del círculo de 9 mm sin dato (promedio). En el Orbscan, el axial cubr
 
 **¿Los rótulos delatan el ojo?** Una regresión logística intenta adivinar si una imagen ya espejada era OD u OS (AUC de 0,5 es azar).
 
-| Equipo y mapa | Solo espejado | Sin grados, OD/OS ni N/T | Formato común (sin marcas)* |
+| Equipo y mapa | Solo espejado | Sin grados, OD/OS ni N/T | Formato común (sin marcas) |
 |---|---|---|---|
-| Orbscan, paquimetría | 0,99 | 1,00 | 0,67 |
-| Orbscan, elevación anterior | 0,98 | 1,00 | 0,48 |
+| Orbscan, paquimetría | 0,99 | 1,00 | 0,54 |
+| Orbscan, elevación anterior | 0,98 | 1,00 | 0,47 |
 | Pentacam, paquimetría | 1,00 | 0,74 | 0,73 |
 | Pentacam, elevación anterior | 1,00 | 0,96 | 0,77 |
 
-\* Valores de la corrida anterior, en la que se rellenaba todo el texto interno sin separar los huecos sin dato. Se actualizan al volver a correr el notebook con `orbscan_limpio`.
-
 - Sacar solo los grados, OD/OS y N/T deja el ojo casi igual de visible. Lo que sigue delatando son los números y las letras internas (la "K" del Orbscan, los valores del Pentacam), que quedan invertidos al espejar.
-- Con el formato común sin marcas, el Orbscan cae a 0,48 a 0,67 y el Pentacam queda en 0,73 a 0,77. Falta ver si eso es anatomía o algún resto del procesamiento.
+- Con el formato común sin marcas, el Orbscan queda en 0,47 a 0,54, al nivel del azar, así que ya no se puede saber qué ojo era. El Pentacam queda en 0,73 a 0,77. Falta ver si eso es anatomía o algún resto del procesamiento.
 - La lateralidad solo es un atajo si está relacionada con la etiqueta. En CornOrb los ojos están balanceados y los dos ojos de un paciente tienen la misma etiqueta, así que el riesgo es bajo. Igual conviene decidirlo con este resultado.
 
 ## 3. Mapeo de pseudocolor Pentacam → Orbscan

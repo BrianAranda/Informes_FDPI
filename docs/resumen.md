@@ -16,7 +16,7 @@ Estado del TF de FPDI al 29 de noviembre. Entrega y presentación el jueves 3 de
 
 1. **Sacar ejes, OD/OS y N/T no oculta el espejado.** Los números y letras de adentro del mapa quedan invertidos y delatan el ojo (AUC 0,74 a 1,0). La decisión de que el resto de los rótulos "no es relevante" no se sostiene si se espeja. En el formato común queda resuelto con `orbscan_limpio`, y sigue abierto solo para el campo completo del Orbscan.
 2. **En el Pentacam queda algo que delata el ojo aunque se saque todo el texto** (AUC 0,73 a 0,77). No se sabe si es anatomía o un resto del procesamiento.
-3. ~~**El formato común no es parejo.**~~ Resuelto: el formato común usa `orbscan_limpio`, sin grilla, anillos ni números, igual que el Pentacam convertido. Falta volver a correr el notebook para actualizar las figuras y la tabla de AUC.
+3. ~~**El formato común no es parejo.**~~ Resuelto: el formato común usa `orbscan_limpio`, sin grilla, anillos ni números, igual que el Pentacam convertido. Con eso el Orbscan ya no delata el ojo (AUC de 0,47 a 0,54).
 
 ### Del mapeo
 
