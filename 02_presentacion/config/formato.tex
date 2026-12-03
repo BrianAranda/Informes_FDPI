@@ -161,9 +161,24 @@
 % Veredicto de una hipótesis: #1 color, #2 texto
 \newcommand{\veredicto}[2]{\fcolorbox{#1}{#1!10}{\textcolor{#1}{\textbf{#2}}}}
 
-% Etiqueta roja "PROTOTIPO" arriba a la derecha, solo para las variantes
-\newcommand{\variante}[1]{%
+% Etiqueta azul arriba a la derecha con la unidad y el tema de la materia que se
+% aplica en la diapositiva. Ejemplo: \materia{U3 · Manipulación de histograma}
+\newcommand{\materia}[1]{%
     \begin{tikzpicture}[remember picture, overlay]
-        \node[anchor=north east, fill=rojo, text=white, font=\tiny\bfseries, inner sep=2.5pt]
-            at ([xshift=-2pt, yshift=-2pt]current page.north east) {PROTOTIPO · #1};
+        \node[anchor=north east, fill=azul, text=white, font=\tiny\bfseries, inner sep=2.5pt]
+            at ([xshift=-2pt, yshift=-2pt]current page.north east) {Materia · #1};
     \end{tikzpicture}\ignorespaces}
+
+% Afirmación que responde la pregunta de la diapositiva
+\newcommand{\afirmacion}[1]{{\large\bfseries #1\par}\vspace{0.2cm}}
+% Fuente o detalle de la evidencia, en gris al pie
+\newcommand{\evidencia}[1]{\par\vspace{0.12cm}{\scriptsize\color{gray}#1\par}}
+% Cifra clave en un recuadro gris: [ancho] cifra, qué es
+\newcommand{\dato}[3][3.6cm]{%
+    \colorbox{gris}{\parbox[c][1.05cm][c]{#1}{\centering
+        {\Large\bfseries\color{azul}#2}\par\vspace{1pt}{\scriptsize #3\par}}}}
+% Barra de una clase en el gráfico de bandas: y, normal, QC, color
+\newcommand{\pesa}[4]{%
+    \draw[#4, line width=2.4pt] (#3, #1) -- (#2, #1);
+    \fill[rojo] (#3, #1) circle (3.4pt);
+    \filldraw[fill=white, draw=#4, very thick] (#2, #1) circle (3.4pt);}

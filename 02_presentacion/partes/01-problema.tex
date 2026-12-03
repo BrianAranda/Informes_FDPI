@@ -1,0 +1,45 @@
+% LTeX: enabled=false
+% 01. El problema y las hipótesis
+
+\begin{frame}{El problema y las hipótesis}
+    \materia{U1 · Equipos de adquisición}
+    \afirmacion{El mismo espesor se ve distinto en cada equipo, y el modelo del PFI solo conoce el Orbscan.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.64\textwidth}
+            \centering
+            \includegraphics[height=4.3cm]{orbscan_original.png}\hspace{0.2cm}%
+            \includegraphics[height=4.3cm]{pentacam_original.png}\par
+            {\scriptsize\color{gray}Paquimetría de un ojo izquierdo: Orbscan 3 (CornOrb) y Pentacam (Kaggle)\par}
+        \end{column}
+        \begin{column}{0.34\textwidth}
+            \centering
+            \dato[4.2cm]{54 contra 23}{px/mm aproximados, Orbscan contra Pentacam}\par\vspace{0.12cm}
+            \dato[4.2cm]{PNG contra JPEG}{sin pérdida contra calidad 75}\par\vspace{0.12cm}
+            \dato[4.2cm]{1.407 contra 573}{ojos y casos públicos}
+        \end{column}
+    \end{columns}
+    \evidencia{En los centros de Misiones el equipo más común es el Pentacam. CornOrb es el único conjunto público con etiquetas y datos clínicos.}
+\end{frame}
+
+\begin{frame}{El problema y las hipótesis}
+    \materia{U4 · Preprocesamiento para IA}
+    \afirmacion{El trabajo pone a prueba dos hipótesis con el modelo del PFI.}
+    \vspace{0.1cm}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \begin{column}{0.48\textwidth}
+            \setlength{\fboxsep}{7pt}
+            \fcolorbox{azul}{gris}{\parbox[t][3.3cm][t]{\dimexpr\linewidth-15pt}{
+                {\Large\bfseries\color{azul}H1}\enspace{\bfseries Los rótulos sesgan}\par\vspace{0.15cm}
+                \small Los rótulos OD/OS, N/T y los grados del borde influyen en la predicción del modelo.\par\vspace{0.15cm}
+                \footnotesize\color{gray}Prueba: lateralidad en 973 imágenes, Grad-CAM y oclusión en 20 ojos Orbscan de prueba.}}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \setlength{\fboxsep}{7pt}
+            \fcolorbox{azul}{gris}{\parbox[t][3.3cm][t]{\dimexpr\linewidth-15pt}{
+                {\Large\bfseries\color{azul}H2}\enspace{\bfseries La paleta se puede convertir}\par\vspace{0.15cm}
+                \small Un Pentacam llevado a la escala Orbscan, conservando el valor medido, se clasifica como un Orbscan.\par\vspace{0.15cm}
+                \footnotesize\color{gray}Prueba: 20 casos Pentacam (10 normales y 10 queratoconos) crudos, sin rótulos y convertidos.}}
+        \end{column}
+    \end{columns}
+    \evidencia{Modelo del PFI: ResNet50 congelada con una capa lineal por mapa, 5 particiones y fusión de los 4 mapas con $\tau = 0{,}641$. En su prueba detectó 21 de 23 queratoconos sin falsos positivos.}
+\end{frame}

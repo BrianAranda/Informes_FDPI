@@ -1,5 +1,14 @@
 # Resumen: problemas y siguientes pasos
 
+## Estado al 3 de diciembre (entrega)
+
+- **Informe** (`01_informe_explicativo/`, `latexmk`): 33 páginas. Se recortó la tabla de diagnóstico de huecos y JPEG de la Parte 3 (queda en una frase), se aclaró que la fusión usa τ = 0,641 y cada mapa su propio umbral, y se unificó el criterio de las marcas internas: la Parte 2 solo borra lo de afuera del círculo y la Parte 3 rellena las de adentro solo para el formato común.
+- **Presentación** (`02_presentacion/`, `latexmk`): variante de preguntas, 22 diapositivas más 2 de respaldo. Cada diapositiva lleva una etiqueta con el tema de la materia que aplica.
+- **Decisiones tomadas** (las preguntas de abajo quedaron así): la propuesta no espeja; los números internos quedan como hallazgo abierto; el formato común recorta a 9 mm sin inpainting; axial y elevaciones se presentan como conversión por *pool* no validada; las dos escalas de Kaggle se presentan como hallazgo.
+- Lo de abajo es el estado del 29 de noviembre y queda como registro.
+
+---
+
 Estado del TF de FPDI al 29 de noviembre. Entrega y presentación el jueves 3 de diciembre. El detalle de cada número está en [resultados.md](resultados.md) y el código en [../code/tf/prototipo_tf.ipynb](../code/tf/prototipo_tf.ipynb).
 
 ## Qué ya funciona

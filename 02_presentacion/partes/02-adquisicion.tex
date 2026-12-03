@@ -1,0 +1,38 @@
+% LTeX: enabled=false
+% 02. ¿Qué se pierde al adquirir?
+
+\begin{frame}{¿Qué se pierde al adquirir?}
+    \materia{U1 · Parámetros de la imagen digital}
+    \afirmacion{El valor medido llega al archivo como una banda de color: unos 5 bits de 24.}
+    \centering
+    \includegraphics[width=0.8\textwidth]{1d_bits.png}
+    \evidencia{(a) Colores únicos por imagen: mediana de 6.382 en el Orbscan y 26.824 en Kaggle, casi todos bordes entre bandas o ruido JPEG. (b) Las paletas tienen de 24 a 40 colores, es decir, de 4,6 a 5,3 bits efectivos.}
+\end{frame}
+
+\begin{frame}{¿Qué se pierde al adquirir?}
+    \materia{U2 · Resolución y ruido digital}
+    \afirmacion{Kaggle tiene 6 veces menos píxeles útiles y además está comprimido en JPEG.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.58\textwidth}
+            \includegraphics[width=\linewidth]{1c_resolucion.png}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \includegraphics[width=\linewidth]{1f_jpeg.png}
+        \end{column}
+    \end{columns}
+    \evidencia{Orbscan: 53,8 a 56,0 px/mm y de 183.794 a 199.504 píxeles en el círculo de 9~mm. Pentacam: 21,8 a 23,9 px/mm y de 30.251 a 36.225. Recomprimir un Orbscan en JPEG de calidad 75 cambia de banda el 7,4\,\% de los píxeles.}
+\end{frame}
+
+\begin{frame}{¿Qué se pierde al adquirir?}
+    \materia{U2 · Espacios de color · U1 · Captura adecuada}
+    \afirmacion{En gris, valores distintos quedan iguales, y el Orbscan deja huecos que el Pentacam completa.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.53\textwidth}
+            \includegraphics[width=\linewidth]{1e_luminancia.png}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \includegraphics[width=\linewidth]{1g_sin_dato.png}
+        \end{column}
+    \end{columns}
+    \evidencia{La luminancia de las paletas sube y baja: 2 pares de colores Orbscan y 8 Pentacam, separados por más de un tercio de la paleta, caen en el mismo gris. Sin dato en el Orbscan: axial 36,2\,\%, paquimetría 8,8\,\%, posterior 8,7\,\% y anterior 2,7\,\%.}
+\end{frame}

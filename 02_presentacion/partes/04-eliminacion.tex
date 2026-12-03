@@ -1,0 +1,39 @@
+% LTeX: enabled=false
+% 04. ¿Cómo se sacan los rótulos?
+
+\begin{frame}{¿Cómo se sacan los rótulos?}
+    \materia{U2 · Umbralización · U4 · Extracción de regiones}
+    \afirmacion{Los rótulos del borde se detectan solos y se borran poniendo en blanco lo que queda fuera del círculo de 9~mm.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.62\textwidth}
+            \centering\includegraphics[width=0.92\linewidth]{2_deteccion.pdf}
+        \end{column}
+        \begin{column}{0.36\textwidth}
+            \centering
+            \dato[4.2cm]{100\,\%}{de N/T, OD/OS y lupa detectados en 800 imágenes*}\par\vspace{0.12cm}
+            \dato[4.2cm]{0 píxeles}{de rótulo después de borrar}\par\vspace{0.12cm}
+            \dato[4.2cm]{4,6\,\% y 0,7\,\%}{del dato perdido, Orbscan y Pentacam}
+        \end{column}
+    \end{columns}
+    \evidencia{Círculo ubicado en cada imagen (saturación en HSV, cierre morfológico y ajuste por mínimos cuadrados), texto con $L^* < 60$ y croma $< 18$ en CIELab y componentes conexas clasificadas por posición. *Salvo el Sag\_A: OD/OS 67\,\% y N/T 85\,\%.}
+\end{frame}
+
+\begin{frame}{¿Cómo se sacan los rótulos?}
+    \materia{U3 · Operaciones con máscaras · U2 · Espejado}
+    \afirmacion{La propuesta no espeja: espejar invierte el texto de adentro del mapa.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.58\textwidth}
+            \centering\includegraphics[height=5.3cm]{2_limpieza_espejado.png}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \small
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item (a) y (d): un ojo izquierdo tal como sale del equipo.
+                \item (b) y (e): sin rótulos y espejado, como lo necesita el modelo del PFI.
+                \item (f): los números del Pentacam quedan al revés y delatan el ojo.
+                \item (c): formato común propuesto, recortado a 9~mm y sin espejar.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \evidencia{El espejado se aplica solo para inferir con el modelo del PFI, que se entrenó así.}
+\end{frame}

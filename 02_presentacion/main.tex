@@ -1,0 +1,52 @@
+% LTeX: enabled=false
+% Presentación del trabajo final. Formato de preguntas: cada tema del índice es una
+% pregunta, cada diapositiva abre con una afirmación que la responde y muestra su
+% evidencia. La etiqueta azul de arriba a la derecha (\materia) indica qué tema de la
+% materia se aplica en esa diapositiva.
+% Compilar desde 02_presentacion con "latexmk" (genera Presentacion.pdf).
+\documentclass[aspectratio=169, 11pt]{beamer}
+\input{config/packages}
+\input{config/formato}
+\input{config/tikz}
+\input{config/datos}
+
+\begin{document}
+
+\input{partes/00-portada}
+
+% Índice: cada tema es una pregunta
+\begin{frame}{Contenidos}
+    \vspace{0.2cm}
+    \begin{columns}[T, totalwidth=0.96\textwidth]
+        \hspace*{0.06\textwidth}
+        \begin{column}{0.44\textwidth}
+            \temaindice{01}{El problema y las hipótesis}
+            \temaindice{02}{¿Qué se pierde al adquirir?}
+            \temaindice{03}{¿Los rótulos sesgan al modelo?}
+            \temaindice{04}{¿Cómo se sacan los rótulos?}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \temaindice{05}{¿Se puede convertir la paleta?}
+            \temaindice{06}{¿Lo confirma el modelo?}
+            \temaindice{07}{Respuestas y próximos pasos}
+            \temaindice{08}{Temas de la materia}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\tema{01}\input{partes/01-problema}
+\tema{02}\input{partes/02-adquisicion}
+\tema{03}\input{partes/03-sesgo}
+\tema{04}\input{partes/04-eliminacion}
+\tema{05}\input{partes/05-mapeo}
+\tema{06}\input{partes/06-modelo}
+\tema{07}\input{partes/07-respuestas}
+\tema{08}\input{partes/90-temas}
+
+\input{partes/99-final}
+
+% Diapositivas de respaldo, por si preguntan. No suman al total del pie.
+\appendix
+\input{partes/98-respaldo}
+
+\end{document}

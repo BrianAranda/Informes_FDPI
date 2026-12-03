@@ -1,0 +1,26 @@
+% LTeX: enabled=false
+% 07. Respuestas y próximos pasos
+
+\begin{frame}{Respuestas y próximos pasos}
+    \begin{columns}[T, totalwidth=\textwidth]
+        \begin{column}{0.48\textwidth}
+            {\bfseries\color{azul}H1}\enspace\veredicto{azul}{Se confirma en parte}\par\vspace{0.1cm}
+            \footnotesize Los grados del borde mueven la paquimetría (4 de 20 cambios), pero no la fusión. OD/OS y N/T delatan el ojo (AUC 0,98 a 1,00) si se espeja. El método detecta y borra los rótulos del borde en las 800 imágenes del control.\par\vspace{0.2cm}
+            {\bfseries\color{azul}H2}\enspace\veredicto{rojo}{No se confirma}\par\vspace{0.1cm}
+            \footnotesize El mapeo físico de la paquimetría funciona (15,5~µm), pero ningún modelo clasifica los Pentacam convertidos como a los Orbscan. El punto débil es el \textit{pool} del axial y las elevaciones.\par\vspace{0.2cm}
+            {\bfseries\color{azul}Hallazgos}\par\vspace{0.1cm}
+            \footnotesize Kaggle mezcla dos escalas de paquimetría con otra proporción en \textit{Train} y \textit{Test}, y el modelo del PFI depende de las marcas de adentro del Orbscan.
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            {\bfseries\color{azul}Qué sigue}\par\vspace{0.1cm}
+            \footnotesize
+            \begin{enumerate}\setlength{\itemsep}{3pt}
+                \item Calibrar el axial y las elevaciones con los números que imprime el Pentacam.
+                \item Entrenar el modelo desde cero en el formato común limpio.
+                \item Separar las pantallas que mezcla Kaggle en el mapa sagital.
+                \item Validar con más casos Pentacam de Misiones, exportados en PNG.
+                \item Decidir qué hacer con el texto de adentro del mapa.
+            \end{enumerate}
+        \end{column}
+    \end{columns}
+\end{frame}

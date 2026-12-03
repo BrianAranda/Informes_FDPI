@@ -1,0 +1,66 @@
+% LTeX: enabled=false
+% 05. ¿Se puede convertir la paleta?
+
+\begin{frame}{¿Se puede convertir la paleta?}
+    \materia{U4 · Extracción de regiones}
+    \afirmacion{Kaggle mezcla dos escalas de color en la paquimetría.}
+    \centering
+    \includegraphics[width=0.96\textwidth]{0_escalas_pentacam.png}
+    \evidencia{Escala A en 318 imágenes y escala B en 48. La B es el 27\,\% del \textit{Test} y el 7\,\% del \textit{Train}. Los números impresos se leyeron con un lector propio (componentes conexas y vecino más cercano): 2.153 números de 545 imágenes.}
+\end{frame}
+
+\begin{frame}{¿Se puede convertir la paleta?}
+    \materia{U2 · Espacios de color · U4 · Segmentación (\textit{k-means})}
+    \afirmacion{Cada color Pentacam se lleva a µm, y de µm a la banda Orbscan del mismo espesor.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.46\textwidth}
+            \centering\includegraphics[height=4.9cm]{3_vinculos_paquimetria.png}
+        \end{column}
+        \begin{column}{0.52\textwidth}
+            \centering\footnotesize
+            \begin{tabla}{colspec = {Q[l, 1.1cm] Q[c, 2.5cm] Q[c, 2.6cm]}, rowsep = 2pt, colsep = 3pt}
+                Escala & Pentacam (origen) & Orbscan (destino) \\
+                A & 460 a 728~µm & bandas de 441 a 700~µm \\
+                B & 478 a 876~µm & bandas de 459 a 784~µm \\
+            \end{tabla}\par\vspace{0.25cm}
+            \dato[3.3cm]{$\rho = 0{,}98$}{Orbscan contra CSV, 16 bandas}\hspace{0.1cm}%
+            \dato[3.3cm]{3,5 y 4,8~µm}{residuo, escalas A y B}
+        \end{column}
+    \end{columns}
+    \evidencia{Paletas extraídas de los mapas con \textit{k-means} en CIELab. Orbscan calibrado con el CSV de CornOrb (322 a 616~µm, paso de 21~µm, extrapolado hasta 784~µm). Pentacam calibrado con sus números impresos.}
+\end{frame}
+
+\begin{frame}{¿Se puede convertir la paleta?}
+    \materia{U2 · Pseudocolor y cuantización}
+    \afirmacion{La paquimetría convertida se aparta 15,5~µm del número que imprime el Pentacam.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.42\textwidth}
+            \centering\includegraphics[height=5cm]{3_validacion.png}
+        \end{column}
+        \begin{column}{0.56\textwidth}
+            \centering
+            \dato[3.5cm]{15,5~µm}{error medio, $n = 234$}\hspace{0.1cm}%
+            \dato[3.5cm]{34,7~µm}{percentil 90}\par\vspace{0.15cm}
+            \dato[3.5cm]{6~µm}{error de cuantizar en bandas}\hspace{0.1cm}%
+            \dato[3.5cm]{20,1 y 16,1~µm}{en el mínimo, escalas A y B}
+        \end{column}
+    \end{columns}
+    \evidencia{Imágenes de prueba de la escala A. El color del Pentacam solo ya se aparta 14,3~µm del número impreso.}
+\end{frame}
+
+\begin{frame}{¿Se puede convertir la paleta?}
+    \materia{U3 · Manipulación de histograma}
+    \afirmacion{El axial y las elevaciones no tienen números calibrables y solo se igualan por \textit{pool}.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.62\textwidth}
+            \includegraphics[width=\linewidth]{3_comparacion_formato_comun.png}
+        \end{column}
+        \begin{column}{0.36\textwidth}
+            \centering
+            \dato[4.2cm]{10\,\%}{de los colores de paquimetría igual que el mapeo físico}\par\vspace{0.12cm}
+            \dato[4.2cm]{32\,\%}{a una banda o menos}\par\vspace{0.12cm}
+            \dato[4.2cm]{41~µm}{de desvío medio}
+        \end{column}
+    \end{columns}
+    \evidencia{El mapeo por \textit{pool} es una especificación de histograma: iguala por cuantiles los histogramas de los ojos normales de los dos equipos. Se comparó con el físico en la paquimetría, el único mapa donde se pueden comparar.}
+\end{frame}

@@ -1,0 +1,34 @@
+% LTeX: enabled=false
+% 03. ¿Los rótulos sesgan al modelo?
+
+\begin{frame}{¿Los rótulos sesgan al modelo?}
+    \materia{U2 · Transformaciones geométricas}
+    \afirmacion{Con los rótulos, una regresión simple adivina qué ojo es con AUC de 0,98 a 1,00.}
+    \centering\footnotesize
+    \begin{tabla}{colspec = {Q[l, 3.8cm] Q[c, 1.9cm] Q[c, 2.3cm] Q[c, 1.9cm] Q[c, 1.9cm]}, rowsep = 1.5pt}
+        AUC del ojo & Solo espejado & Sin grados, OD/OS ni N/T & Recorte a 9~mm & Sin ningún texto \\
+        Orbscan, paquimetría & \SetCell{bg=rojo!69!white}0,99 & \SetCell{bg=rojo!70!white}1,00 & \SetCell{bg=rojo!67!white}0,98 & \SetCell{bg=rojo!24!white}0,67 \\
+        Orbscan, elevación anterior & \SetCell{bg=rojo!67!white}0,98 & \SetCell{bg=rojo!70!white}1,00 & \SetCell{bg=rojo!3!white}0,52 & 0,48 \\
+        Pentacam, paquimetría & \SetCell{bg=rojo!70!white}1,00 & \SetCell{bg=rojo!34!white}0,74 & \SetCell{bg=rojo!34!white}0,74 & \SetCell{bg=rojo!32!white}0,73 \\
+        Pentacam, elevación anterior & \SetCell{bg=rojo!70!white}1,00 & \SetCell{bg=rojo!64!white}0,96 & \SetCell{bg=rojo!64!white}0,96 & \SetCell{bg=rojo!38!white}0,77 \\
+    \end{tabla}
+    \idea{Sacar los rótulos del borde no alcanza: los números y letras de adentro también quedan invertidos al espejar.}
+    \evidencia{Ojos izquierdos espejados, imagen en gris de $32 \times 32$~px, 400 ojos CornOrb y 573 casos Kaggle, 5 particiones. Un AUC de 0,5 es el azar; cuanto más rojo, más se delata el ojo.}
+\end{frame}
+
+\begin{frame}{¿Los rótulos sesgan al modelo?}
+    \materia{U4 · Preprocesamiento para IA}
+    \afirmacion{Los grados del borde mueven la paquimetría del modelo, pero no la fusión.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.6\textwidth}
+            \centering\includegraphics[height=5.1cm]{2_gradcam_orbscan.pdf}
+        \end{column}
+        \begin{column}{0.38\textwidth}
+            \centering
+            \dato[4.4cm]{7 de 20}{ojos con el máximo de calor de la paquimetría fuera de 9~mm}\par\vspace{0.12cm}
+            \dato[4.4cm]{4 de 20}{predicciones de paquimetría que cambian al borrar los grados}\par\vspace{0.12cm}
+            \dato[4.4cm]{0 de 20}{cambios en la fusión de los 4 mapas}
+        \end{column}
+    \end{columns}
+    \evidencia{Grad-CAM sobre 20 ojos de prueba del PFI (10 normales y 10 queratoconos). El queratocono 9KKWQ\_OS pasa de $p = 0{,}28$ a $0{,}87$ al borrar los grados (umbral propio de la paquimetría: 0,31).}
+\end{frame}

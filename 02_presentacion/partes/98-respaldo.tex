@@ -1,0 +1,33 @@
+% LTeX: enabled=false
+% Respaldo: diapositivas que salieron del recorrido principal, por si preguntan.
+\tema{R}
+
+\begin{frame}{Respaldo}{Grad-CAM de un queratocono Pentacam convertido}
+    \materia{U4 · Preprocesamiento para IA}
+    \afirmacion{En la paquimetría, los dos modelos miran un resto del Pentacam que pasó como una banda más.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.62\textwidth}
+            \includegraphics[width=0.97\linewidth]{3_gradcam_pentacam.pdf}
+        \end{column}
+        \begin{column}{0.36\textwidth}
+            \centering
+            \dato[3.9cm]{486~µm}{mínimo impreso del queratocono Test/KCN\_17}\par\vspace{0.12cm}
+            \dato[3.9cm]{0,46 y 0,18}{fusión del PFI y de la capa reentrenada: los dos lo ven normal}
+        \end{column}
+    \end{columns}
+    \evidencia{Arriba el modelo del PFI y abajo la última capa reentrenada. La línea de progresión del espesor tiene un color de la paleta, no se detecta como rótulo y queda azul en el mapa convertido.}
+\end{frame}
+
+\begin{frame}{Respaldo}{¿Los huecos o el JPEG explican la falla con el Pentacam?}
+    \materia{U2 · Ruido digital · U3 · Transformada de distancia}
+    \afirmacion{No: un Orbscan con los huecos rellenos o degradado como un Pentacam se sigue detectando.}
+    \centering\footnotesize
+    \begin{tabla}{colspec = {Q[l, 5.2cm] Q[c, 0.7cm] Q[c, 0.7cm] Q[c, 0.7cm] Q[c, 1.6cm] Q[c, 1.2cm] Q[c, 1cm]}, rowsep = 1.5pt, colsep = 4pt}
+        Entrada (última capa reentrenada) & $n$ & VP & FN & $p$ normales & $p$ QC & AUC \\
+        Orbscan limpio & 59 & 20 & 3 & 0,03 & 0,86 & 1,00 \\
+        Orbscan con los huecos rellenos & 59 & 20 & 3 & 0,05 & 0,82 & 1,00 \\
+        Orbscan a 22,9~px/mm y JPEG calidad 75 & 59 & 19 & 4 & 0,02 & 0,67 & 1,00 \\
+        Pentacam convertido & 20 & 0 & 10 & 0,03 & 0,07 & 0,62 \\
+    \end{tabla}
+    \evidencia{Los huecos se rellenan con el color vecino por transformada de distancia. La degradación lleva el mapa por el mismo camino que un Pentacam: reducción, JPEG con color 4:2:0, nueva asignación de bandas y ampliación a 54~px/mm.}
+\end{frame}

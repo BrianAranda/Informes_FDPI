@@ -1,0 +1,71 @@
+% LTeX: enabled=false
+% 06. ¿Lo confirma el modelo?
+
+\begin{frame}{¿Lo confirma el modelo?}
+    \materia{U4 · Preprocesamiento para IA}
+    \afirmacion{No se puede juzgar el mapeo con el modelo del PFI: falla incluso con un Orbscan sin marcas.}
+    \vspace{0.1cm}
+    \centering
+    \matrizconf{10}{0}{1}{9}{Orbscan\\original\\AUC 1,00}\hspace{0.35cm}%
+    \matrizconf{10}{0}{6}{4}{Orbscan\\limpio\\AUC 0,77}\hspace{0.8cm}%
+    \matrizconf{3}{7}{4}{6}{Pentacam\\crudo\\AUC 0,45}\hspace{0.35cm}%
+    \matrizconf{4}{6}{3}{7}{Pentacam\\sin rótulos\\AUC 0,59}\hspace{0.35cm}%
+    \matrizconf{10}{0}{9}{1}{Pentacam\\convertido\\AUC 0,29}\par
+    \evidencia{Filas: clase real. Columnas: clase predicha. Aciertos en azul y errores en rojo, 20 casos por matriz y $\tau = 0{,}641$. El modelo se apoya en la grilla, los anillos y los números de adentro del Orbscan.}
+\end{frame}
+
+\begin{frame}{¿Lo confirma el modelo?}
+    \materia{U4 · Preprocesamiento para IA}
+    \afirmacion{Reentrenada sobre el formato limpio, la última capa detecta el Orbscan, pero ve normales a los 20 Pentacam.}
+    \begin{columns}[c, totalwidth=\textwidth]
+        \begin{column}{0.62\textwidth}
+            \centering
+            \matrizconf{36}{0}{3}{20}{Orbscan prueba\\($n = 59$)\\AUC 1,00}\hspace{0.12cm}%
+            \matrizconf{10}{0}{10}{0}{Pentacam\\crudo\\AUC 0,92}\hspace{0.12cm}%
+            \matrizconf{10}{0}{10}{0}{Pentacam\\convertido\\AUC 0,62}
+        \end{column}
+        \begin{column}{0.36\textwidth}
+            \centering\footnotesize
+            \begin{tabla}{colspec = {Q[l, 1.55cm] Q[c, 0.9cm] Q[c, 1.6cm]}, rowsep = 1pt, colsep = 3pt}
+                AUC Pentacam & Crudo & Convertido \\
+                Anterior & 0,82 & 0,94 \\
+                Axial & 0,84 & \SetCell{bg=rojo!20!white}0,21 \\
+                Paquimetría & 0,71 & 0,59 \\
+                Posterior & 0,88 & 0,93 \\
+            \end{tabla}
+        \end{column}
+    \end{columns}
+    \evidencia{Experimento aparte: regresión logística sobre la ResNet50 congelada, entrenada con los Orbscan del PFI en el formato común limpio, $\tau = 0{,}484$. El orden se conserva en las elevaciones, pero el axial convertido se invierte.}
+\end{frame}
+
+\begin{frame}{¿Lo confirma el modelo?}
+    \materia{U3 · Histograma por cuantiles}
+    \afirmacion{Convertido por \textit{pool}, un queratocono Pentacam queda en las bandas de un ojo normal.}
+    \centering
+    \begin{tikzpicture}[x=0.44cm, y=0.44cm]
+        % eje
+        \draw[gray] (0, 0) -- (20, 0);
+        \foreach \t in {0, 5, 10, 15, 20} {\draw[gray] (\t, 0) -- (\t, -0.12); \node[font=\scriptsize, gray, below] at (\t, -0.1) {\t};}
+        \node[font=\scriptsize, gray] at (10, -1.45) {posición media de la banda en los 3~mm centrales};
+        % mapas: Orbscan arriba (gris) y Pentacam convertido abajo (azul)
+        \foreach \y/\m in {6.6/Elevación anterior, 4.9/Axial, 3.2/Paquimetría, 1.5/Elevación posterior}
+            {\node[anchor=east, font=\footnotesize] at (-0.3, \y) {\m};}
+        \pesa{6.9}{15.7}{9.4}{gray}   \pesa{6.3}{18.0}{17.4}{azul}
+        \pesa{5.2}{14.5}{4.5}{gray}   \pesa{4.6}{9.6}{7.7}{azul}
+        \pesa{3.5}{11.0}{7.9}{gray}   \pesa{2.9}{11.0}{8.6}{azul}
+        \pesa{1.8}{15.6}{9.2}{gray}   \pesa{1.2}{17.0}{15.5}{azul}
+        % diferencias
+        \foreach \y/\d/\c in {6.9/$-6{,}3$/gray, 6.3/$-0{,}6$/azul, 5.2/$-10{,}1$/gray, 4.6/$-1{,}9$/azul,
+                              3.5/$-3{,}1$/gray, 2.9/$-2{,}4$/azul, 1.8/$-6{,}4$/gray, 1.2/$-1{,}5$/azul}
+            {\node[anchor=west, font=\scriptsize, text=\c] at (20.4, \y) {\d};}
+        % leyenda, arriba y en una línea
+        \node[anchor=west, font=\scriptsize] at (0, 7.75) {\textcolor{gray}{\rule[0.5ex]{0.5cm}{2pt}} Orbscan};
+        \node[anchor=west, font=\scriptsize] at (4.6, 7.75) {\textcolor{azul}{\rule[0.5ex]{0.5cm}{2pt}} Pentacam convertido};
+        \filldraw[fill=white, draw=black, thick] (12.9, 7.75) circle (3.2pt);
+        \node[anchor=west, font=\scriptsize] at (13.1, 7.75) {normal};
+        \fill[rojo] (16.2, 7.75) circle (3.2pt);
+        \node[anchor=west, font=\scriptsize] at (16.4, 7.75) {queratocono};
+        \node[anchor=west, font=\scriptsize\bfseries] at (20.2, 7.75) {QC $-$ N};
+    \end{tikzpicture}
+    \evidencia{284 ojos Orbscan y 20 casos Pentacam convertidos. Solo la paquimetría, con mapeo físico, separa las clases parecido en los dos equipos. El \textit{pool} iguala los ojos normales, pero no lleva los valores altos del queratocono a las bandas donde el Orbscan los dibuja.}
+\end{frame}

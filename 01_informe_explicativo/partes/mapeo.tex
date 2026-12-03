@@ -188,23 +188,7 @@
             \label{fig:gradcam_pentacam}
         \end{figure}
 
-        Para entender por qué la última capa reentrenada ve normales a todos los casos Pentacam, se probaron sobre los 59 ojos Orbscan de prueba las dos diferencias de formato que dejó la Parte~1 (\textbf{Tabla \ref{tab:diagnostico}}). La primera es el área sin dato. En CornOrb los queratoconos tienen más huecos que los normales (en el axial, el 42\,\% del círculo contra el 33\,\%), mientras que el Pentacam completa todo el círculo, así que se rellenaron los huecos con el color vecino. La segunda es la resolución y la compresión. Cada mapa se llevó por el mismo camino que un Pentacam convertido: se redujo a 22,9~px/mm, se guardó en JPEG de calidad 75 con el color submuestreado, se volvió a etiquetar con la paleta y se amplió de nuevo a 54~px/mm.
-
-        \begin{table}[H] \centering \setstretch{1.05}
-            \caption{Efecto de cada diferencia entre equipos sobre la última capa reentrenada.}
-            \label{tab:diagnostico}
-            \begin{tblr}{
-                width = \linewidth, cells = {valign = m, halign = c}, colspec = {X[2.6]X[0.5]X[0.5]X[0.5]X[1]X[1]X[0.7]}, rowsep = 1 pt, hlines, vlines,
-                row{1} = {bg = gray!15, font = \bfseries}, column{1} = {halign = l}}
-                Entrada & $n$ & VP & FN & $p$ media normales & $p$ media QC & AUC ↑ \\
-                Orbscan limpio & 59 & 20 & 3 & 0,03 & 0,86 & 1,00 \\
-                Orbscan limpio con los huecos rellenos & 59 & 20 & 3 & 0,05 & 0,82 & 1,00 \\
-                Orbscan limpio con la resolución y el JPEG del Pentacam & 59 & 19 & 4 & 0,02 & 0,67 & 1,00 \\
-                Pentacam convertido & 20 & 0 & 10 & 0,03 & 0,07 & 0,62 \\
-            \end{tblr}
-        \end{table}
-
-        Ninguna de las dos diferencias explica la caída. Rellenar los huecos casi no cambia la probabilidad, y la resolución y el JPEG la bajan de 0,86 a 0,67 en los queratoconos, pero el modelo los sigue detectando. Lo que cambia es el contenido de los mapas convertidos. La \textbf{Tabla \ref{tab:bandas}} compara la posición media de la banda de color en los 3~mm centrales, donde suele estar el cono, para cada clase y equipo.
+        Para entender por qué la última capa reentrenada ve normales a todos los casos Pentacam, se probaron sobre los 59 ojos Orbscan de prueba las dos diferencias de formato que dejó la Parte~1. Con los huecos sin dato rellenos con el color vecino, el modelo detecta los mismos 20 queratoconos. Con el mapa llevado por el mismo camino que un Pentacam (22,9~px/mm, JPEG de calidad 75 y vuelta a 54~px/mm), la probabilidad media de los queratoconos baja de 0,86 a 0,67, pero detecta 19 de 23 y el AUC sigue en 1,00. Ninguna de las dos diferencias explica la caída. Lo que cambia es el contenido de los mapas convertidos. La \textbf{Tabla \ref{tab:bandas}} compara la posición media de la banda de color en los 3~mm centrales, donde suele estar el cono, para cada clase y equipo.
 
         \begin{table}[H] \centering \setstretch{1.05}
             \caption{Posición media de la banda Orbscan en los 3~mm centrales, por clase (284 ojos Orbscan y 20 casos Pentacam convertidos).}
