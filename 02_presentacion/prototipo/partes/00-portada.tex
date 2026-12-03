@@ -1,0 +1,22 @@
+% LTeX: enabled=false
+% Portada (los datos están en config/datos.tex). El índice va en cada variante,
+% porque cada una ordena los temas de otra forma.
+
+% UNaM y FI en las esquinas superiores, como en la presentación del PFI
+\begin{frame}[plain, t]
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=west] at ([xshift=0.9cm, yshift=-1.05cm]current page.north west)
+            {\includegraphics[height=0.75cm]{logo_unam_color.png}};
+        \node[anchor=east] at ([xshift=-0.9cm, yshift=-1.05cm]current page.north east)
+            {\includegraphics[height=1cm]{logo_fi_unam_color.png}};
+    \end{tikzpicture}\par
+    \centering
+    \vspace*{1.75cm}
+    {\color{azulunam}\fontsize{24}{26}\selectfont\bfseries\inserttitle\par}
+    \vspace{0.3cm}
+    {\large\insertsubtitle\par}\vspace{0.45cm}
+    {\small Integrantes: Aranda, Brian Ezequiel - Dutra, Lucas Ignacio\\
+        Klopsztein, Leonel Agustin - Wlodeck, Fabricio Joaquín\par}\vspace{0.15cm}
+    {\small Docentes: Ing. Moya, Sergio Eduar - Ing. Skrauba, Axel\par}\vspace{0.3cm}
+    {\small\color{gray}\insertinstitute\par\insertdate\par}
+\end{frame}

@@ -19,15 +19,16 @@ Criterio: **0 advertencias**. En Beamer, un `Overfull` casi siempre es algo que 
 |---|---|
 | `main.tex` | Orden de la presentación |
 | `config/estilo.tex` | Paquetes, colores, pie de página, títulos, macros, carátula, aperturas de sección, cierre y datos de la portada |
+| `partes/00-caratula.tex` | Carátula (la arma `\caratula`, en `config/estilo.tex`) |
 | `partes/01-indice.tex` | Índice con las tres secciones y sus subsecciones |
-| `partes/10-adquisicion.tex` | Parte 1: queratocono, principio de medición, cadena de adquisición, resolución, bits, luminancia, compresión, cobertura y síntesis |
-| `partes/20-rotulado.tex` | Parte 2: qué son los rótulos y por qué sacarlos, detección, antes y después, oclusión, paquimetría y síntesis |
-| `partes/30-mapeo.tex` | Parte 3: escalas, calibración, mapeo, formato común, validación con el modelo, por qué falla y síntesis |
-| `partes/90-temas.tex` | Temas de la materia: los 18 temas del programa y la parte del trabajo donde se aplica cada uno |
-| `partes/95-cierre.tex` | Preguntas y agradecimientos |
+| `partes/02-adquisicion.tex` | Parte 1: queratocono, principio de medición, cadena de adquisición, resolución, bits, luminancia, compresión, cobertura y síntesis |
+| `partes/03-rotulado.tex` | Parte 2: qué son los rótulos y por qué sacarlos, detección, antes y después, oclusión, paquimetría y síntesis |
+| `partes/04-mapeo.tex` | Parte 3: escalas, calibración, mapeo, formato común, validación con el modelo, por qué falla y síntesis |
+| `partes/05-temas.tex` | Temas de la materia: los 18 temas del programa y la parte del trabajo donde se aplica cada uno |
+| `partes/06-cierre.tex` | Preguntas y agradecimientos |
 | `img/` | Logos, mapas de ejemplo, pasos de detección y de mapeo, y recortes de Grad-CAM |
 | `figuras_presentacion.py` | Genera las imágenes de pasos (`rot_*`, `map_*`) y los recortes de Grad-CAM (`gc_*`) en `img/` |
-| `prototipo/` | Variantes viejas A, B y C, descartables |
+| `prototipo/` | Variantes viejas A, B y C, descartables, con sus partes propias en `prototipo/partes/` |
 | `.latexmkrc` | Salida `Presentacion.pdf`, auxiliares en `build/` |
 
 Las figuras del informe y del análisis no se copian: se toman de `../01_informe_explicativo/img/tf/` y de `../docs/figuras/` con `\graphicspath`. Si se regeneran con `code/tf/figuras_tf.py`, la presentación las toma solas.
@@ -49,4 +50,4 @@ python 02_presentacion/figuras_presentacion.py <carpeta con las imágenes de Gra
 - `\matrizconf{VN}{FP}{FN}{VP}{etiqueta}`: matriz de confusión con los aciertos en azul y los errores en rojo. Filas: clase real; columnas: clase predicha.
 - Entorno `tabla`: tabla con encabezado azul noche y líneas suaves.
 
-Las variantes de `prototipo/` usan el estilo anterior (`config/packages.tex`, `config/formato.tex`, `config/datos.tex`, `config/tikz.tex`, `partes/00-portada.tex` y `partes/99-final.tex`). Si se borra `prototipo/`, esos archivos también se pueden borrar.
+Las variantes de `prototipo/` usan el estilo anterior (`config/packages.tex`, `config/formato.tex`, `config/datos.tex`, `config/tikz.tex`, `prototipo/partes/00-portada.tex` y `prototipo/partes/99-final.tex`). Si se borra `prototipo/`, esos archivos también se pueden borrar.
